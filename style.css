@@ -127,3 +127,33 @@
 .notice-icon{width:42px;height:42px;display:grid;place-items:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:25px;line-height:1}
 @media(max-width:420px){.topbar-logo{width:clamp(146px,40vw,174px);height:72px;max-height:72px;max-width:calc(100% - 112px)}.bottom-nav button .nav-icon{font-size:21px}.quick-icon{font-size:26px}}
 @media(max-width:360px){.topbar{height:82px;padding:0 10px}.topbar-logo{width:146px;max-width:calc(100% - 112px);height:66px}.icon-button{flex-basis:36px;width:36px;height:36px}.bottom-nav button{min-width:48px;padding:4px 5px}.bottom-nav button small{font-size:9px}}
+
+/* v1.7.7 — atalhos do cabeçalho ativos e menu lateral */
+.avatar{padding:0;border:3px solid #fff;appearance:none;-webkit-appearance:none}
+.icon-button:disabled{opacity:.72;cursor:wait}
+.icon-button.spinning{animation:colab360Spin .8s linear infinite}
+@keyframes colab360Spin{to{transform:rotate(360deg)}}
+.drawer-backdrop{position:fixed;inset:0;z-index:55;background:rgba(3,18,39,.56);opacity:1;transition:opacity .22s ease}
+.drawer-backdrop.hidden{display:none!important}
+.side-menu{position:fixed;z-index:56;top:0;bottom:0;left:0;width:min(84vw,340px);max-width:calc(100vw - 44px);display:flex;flex-direction:column;background:#fff;box-shadow:12px 0 35px rgba(0,0,0,.22);transform:translateX(-110%);transition:transform .25s cubic-bezier(.2,.75,.25,1);padding:calc(12px + env(safe-area-inset-top)) 15px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
+.side-menu.open{transform:translateX(0)}
+.side-menu-head{height:68px;display:flex;align-items:center;justify-content:center;position:relative;background:#123f7b;border-radius:13px;padding:6px 46px;margin-bottom:15px}
+.side-menu-logo{display:block;max-width:100%;width:166px;height:55px;object-fit:contain}
+.side-menu-close{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:9px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1}
+.side-menu-user{display:flex;align-items:center;gap:11px;padding:8px 4px 15px;border-bottom:1px solid #e6edf5;margin-bottom:10px}
+.side-menu-avatar{width:45px;height:45px;flex:0 0 45px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#00a9e8,#123f7b);color:#fff;font-size:13px;font-weight:900;border:2px solid #e7f4ff}
+.side-menu-user-copy{min-width:0;display:grid;gap:3px}
+.side-menu-user-copy strong{font-size:14px;color:#123f7b;overflow-wrap:anywhere}
+.side-menu-user-copy small{font-size:10px;color:#6c7e93;line-height:1.35}
+.side-menu-links{display:grid;gap:5px}
+.side-menu-links button,.side-menu-foot button{min-height:44px;width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:11px;background:transparent;color:#233c5a;padding:9px 11px;font-size:13px;font-weight:800}
+.side-menu-links button:active,.side-menu-foot button:active{background:#eaf3ff}
+.side-menu-links button span,.side-menu-foot button span{width:27px;flex:0 0 27px;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:21px;line-height:1}
+.side-menu-links button:hover,.side-menu-foot button:hover{background:#f0f6fd}
+.side-menu-links button[data-menu-page="admin"]{margin-top:5px;border-top:1px solid #e6edf5;border-radius:0 0 11px 11px;padding-top:13px}
+.side-menu-foot{margin-top:auto;padding-top:14px;border-top:1px solid #e6edf5;display:grid;gap:4px}
+.side-menu-foot button:first-child{background:#edf5ff;color:#174f8f}
+.side-menu-foot button:last-of-type{background:#fff2f0;color:#9b3530}
+.side-menu-foot small{display:block;text-align:center;color:#91a0b1;font-size:9px;font-weight:800;letter-spacing:1px;padding-top:12px}
+body.menu-open{overflow:hidden}
+@media(min-width:700px){.side-menu{border-radius:0 18px 18px 0;top:12px;bottom:12px}.drawer-backdrop{backdrop-filter:blur(2px)}}

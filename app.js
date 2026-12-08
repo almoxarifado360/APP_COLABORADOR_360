@@ -10,7 +10,8 @@ const state = {
   carouselIndex: 0,
   carouselTimer: null,
   pendingPost: null,
-  postBusy: false
+  postBusy: false,
+  currentPage: 'home'
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -112,11 +113,19 @@ function showLoginView() {
   $('#appView').classList.add('hidden');
   $('#loginView').classList.remove('hidden');
 }
-async function logoutCurrentUser() {
+async function logoutCurrentUser(force = false) {
+  if (!force && !window.confirm('Deseja realmente sair do aplicativo?')) return;
+  closeSideMenu();
+  const button = $('#logoutButton');
+  if (button) button.disabled = true;
   try { if(state.token) await apiPost({acao:'logout',token:state.token}); } catch(_) {}
   sessionStorage.removeItem('colab360_token');
-  state.token=''; state.user=null; state.initial=null; state.admin=null;
+  state.token=''; state.user=null; state.initial=null; state.admin=null; state.currentPage='home';
+  $$('.page').forEach(el=>el.classList.toggle('active',el.id==='page-home'));
+  $$('.bottom-nav [data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page==='home'));
   showLoginView();
+  if (button) button.disabled = false;
+  showToast('Você saiu do aplicativo.');
 }
 async function resumeSavedSession() {
   try {
@@ -134,12 +143,56 @@ async function resumeSavedSession() {
 function currentUserInitials(name) {
   return String(name || '360').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 }
+function openSideMenu() {
+  const menu = $('#sideMenu');
+  const backdrop = $('#menuBackdrop');
+  if (!menu || !backdrop) return;
+  menu.classList.add('open');
+  menu.removeAttribute('inert');
+  menu.setAttribute('aria-hidden', 'false');
+  backdrop.classList.remove('hidden');
+  backdrop.setAttribute('aria-hidden', 'false');
+  $('#menuButton').setAttribute('aria-expanded', 'true');
+  document.body.classList.add('menu-open');
+  $('#closeMenuButton').focus({preventScroll:true});
+}
+function closeSideMenu() {
+  const menu = $('#sideMenu');
+  const backdrop = $('#menuBackdrop');
+  if (!menu || !backdrop) return;
+  menu.classList.remove('open');
+  menu.setAttribute('inert', '');
+  menu.setAttribute('aria-hidden', 'true');
+  backdrop.classList.add('hidden');
+  backdrop.setAttribute('aria-hidden', 'true');
+  const menuButton = $('#menuButton');
+  if (menuButton) {
+    menuButton.setAttribute('aria-expanded', 'false');
+    if (document.body.classList.contains('menu-open')) menuButton.focus({preventScroll:true});
+  }
+  document.body.classList.remove('menu-open');
+}
+function updateMenuUser() {
+  const u = state.user || (state.initial && state.initial.usuario) || {};
+  const name = u.nome || 'Colaborador';
+  $('#menuUserName').textContent = name;
+  $('#menuUserMeta').textContent = [u.empresa, u.funcao, u.perfil === 'ADMIN' ? 'Administrador' : 'Colaborador'].filter(Boolean).join(' · ') || 'Grupo 360';
+  $('#menuAvatar').textContent = currentUserInitials(name);
+  $('#menuAdminNav').classList.toggle('hidden', u.perfil !== 'ADMIN');
+}
 function goPage(page) {
+  if (page === 'admin' && (!state.user || state.user.perfil !== 'ADMIN')) {
+    showToast('Esta área é exclusiva da administração.');
+    closeSideMenu();
+    return;
+  }
+  state.currentPage = page;
   $$('.page').forEach(el => el.classList.toggle('active', el.id === `page-${page}`));
   $$('.bottom-nav [data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
   if (page === 'schedule') loadSchedule($('#scheduleDate').value || todayISO());
   if (page === 'admin') loadAdminData();
   if (page === 'profile') renderProfile();
+  closeSideMenu();
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -151,6 +204,7 @@ async function loadInitial() {
     state.user = result.usuario;
     renderAll();
     setLoggedIn(true);
+    goPage('home');
   } catch (err) {
     sessionStorage.removeItem('colab360_token');
     state.token = '';
@@ -161,19 +215,28 @@ async function loadInitial() {
 }
 async function refreshAll() {
   const button = $('#refreshButton');
-  button.classList.add('spinning');
+  const menuButton = $('#menuRefreshButton');
+  if (button) { button.classList.add('spinning'); button.disabled = true; }
+  if (menuButton) menuButton.disabled = true;
   try {
     const result = await apiGet('dadosIniciais', {token:state.token, data:todayISO()});
-    if (!result.sucesso) throw new Error(result.erro || 'Falha ao atualizar.');
-    state.initial = result; state.user = result.usuario; renderAll(); showToast('Informações atualizadas.');
-  } catch (err) { showToast(err.message); }
-  finally { button.classList.remove('spinning'); }
+    if (!result || !result.sucesso) throw new Error(result && result.erro || 'Falha ao atualizar.');
+    state.initial = result; state.user = result.usuario; renderAll();
+    if (state.currentPage === 'schedule') await loadSchedule($('#scheduleDate').value || todayISO());
+    if (state.currentPage === 'admin' && state.user.perfil === 'ADMIN') await loadAdminData();
+    showToast('Informações atualizadas.');
+  } catch (err) { showToast(err.message || 'Não foi possível atualizar as informações.'); }
+  finally {
+    if (button) { button.classList.remove('spinning'); button.disabled = false; }
+    if (menuButton) menuButton.disabled = false;
+  }
 }
 function renderAll() {
   const d = state.initial || {};
   $('#welcomeName').textContent = `Olá, ${(d.usuario && d.usuario.nome || 'colaborador').split(' ')[0]}!`;
   $('#welcomeMeta').textContent = [d.usuario && d.usuario.empresa, d.usuario && d.usuario.funcao, d.usuario && d.usuario.equipe].filter(Boolean).join(' · ') || 'Bem-vindo ao seu espaço de trabalho.';
   $('#welcomeAvatar').textContent = currentUserInitials(d.usuario && d.usuario.nome);
+  updateMenuUser();
   $('#todayLabel').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}).toUpperCase();
   $('#adminNav').classList.toggle('hidden', !d.admin);
   renderCarousel(d.campanhas || []);
@@ -558,8 +621,16 @@ $('#loginForm').addEventListener('submit', async event => {
   } catch(err){showToast(err.message);}
   finally{button.disabled=false;button.textContent='Entrar no aplicativo';}
 });
-$('#logoutButton').addEventListener('click',logoutCurrentUser);
-$('#forceLogoutButton').addEventListener('click',logoutCurrentUser);
+$('#logoutButton').addEventListener('click',()=>logoutCurrentUser());
+$('#forceLogoutButton').addEventListener('click',()=>logoutCurrentUser(true));
+$('#menuButton').addEventListener('click',openSideMenu);
+$('#closeMenuButton').addEventListener('click',closeSideMenu);
+$('#menuBackdrop').addEventListener('click',closeSideMenu);
+$('#welcomeAvatar').addEventListener('click',()=>goPage('profile'));
+$('#menuRefreshButton').addEventListener('click',async()=>{closeSideMenu();await refreshAll();});
+$('#menuLogoutButton').addEventListener('click',()=>logoutCurrentUser());
+$$('[data-menu-page]').forEach(button=>button.addEventListener('click',()=>goPage(button.dataset.menuPage)));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSideMenu();});
 $('#firstAccessPasswordForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const data=formData(event.currentTarget);
@@ -577,7 +648,6 @@ $('#firstAccessPasswordForm').addEventListener('submit',async event=>{
   finally{button.disabled=false;button.textContent='Salvar senha e continuar';}
 });
 $('#refreshButton').addEventListener('click',refreshAll);
-$('#menuButton').addEventListener('click',()=>{goPage('home');showToast('Use os atalhos da tela inicial ou a barra inferior para navegar.');});
 $$('[data-go]').forEach(button=>button.addEventListener('click',()=>goPage(button.dataset.go)));
 $$('.bottom-nav [data-page]').forEach(button=>button.addEventListener('click',()=>goPage(button.dataset.page)));
 $('#scheduleDate').value=todayISO();

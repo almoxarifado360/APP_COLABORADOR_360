@@ -1,18 +1,20 @@
-APP DO COLABORADOR 360 — FRONTEND v1.7.6
+APP DO COLABORADOR 360 — FRONTEND v1.7.7
 
-Atualização visual:
-- Logo horizontal maior, com fundo transparente e integrado ao azul do cabeçalho.
-- Ícones inferiores redesenhados em SVG: Início, Programação, Avisos, Perfil e Admin.
-- Ícones de atalhos, banco de horas, campanhas e comunicados padronizados.
-- Cache do Service Worker atualizado para v1.7.6.
+ATUALIZAÇÃO
+- Botão ☰ abre o menu lateral com atalhos para Início, Programação, Comunicados, Campanhas, Aniversariantes e Meu Perfil.
+- A opção Administração aparece somente para usuários com perfil ADMIN.
+- O botão 🔄 consulta novamente os dados iniciais e atualiza também a programação ou o painel administrativo quando a respectiva tela estiver aberta.
+- O botão 🚪 solicita confirmação, encerra a sessão no Apps Script e retorna à tela de login.
+- O avatar ao lado da saudação abre Meu Perfil.
+- O menu fecha ao escolher uma seção, tocar fora, usar o X ou pressionar Esc.
+- Ao sair e entrar com outra conta, o app sempre volta para a tela inicial.
+- Cache do Service Worker atualizado para v1.7.7.
 
 INSTALAÇÃO
 1. Extraia este ZIP.
-2. Envie todos os arquivos para a raiz do repositório APP_COLABORADOR_360, substituindo os anteriores.
-3. Faça Commit changes.
-4. Feche e reabra o app instalado. Se continuar mostrando o visual antigo, feche o app completamente e limpe os dados/cache do app ou remova e instale novamente pelo GitHub Pages.
+2. Envie todos os arquivos extraídos para a raiz do repositório APP_COLABORADOR_360 no GitHub, substituindo os anteriores.
+3. Faça Commit changes e aguarde o GitHub Pages publicar a atualização.
+4. Feche e abra novamente o app. Se estiver instalado como PWA e continuar mostrando a versão antiga, feche-o completamente e abra novamente com internet ativa.
 
-Não é necessário alterar o Apps Script nem a planilha.
-
-- Cabeçalho compactado, com logotipo em fundo transparente integrado ao azul institucional.
-- Ícones da navegação, atalhos e avisos convertidos para emojis coloridos (padrão do sistema).
+BACKEND
+Esta atualização é somente do frontend. Não é necessário alterar o Google Apps Script nem a planilha.

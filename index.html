@@ -30,7 +30,7 @@
       <div class="splash-progress" aria-hidden="true"><span></span></div>
       <div class="splash-loading-label">Preparando seu ambiente...</div>
       <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
-      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.6</div>
+      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.7</div>
     </div>
   </section>
 
@@ -75,13 +75,39 @@
 
   <div id="appView" class="app-shell hidden">
     <header class="topbar">
-      <button class="icon-button header-emoji" id="menuButton" aria-label="Abrir menu">☰</button>
+      <button class="icon-button header-emoji" id="menuButton" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="sideMenu">☰</button>
       <img src="logo-360.png" alt="Grupo 360" class="topbar-logo">
       <div class="topbar-actions">
-        <button class="icon-button header-emoji" id="refreshButton" aria-label="Atualizar">🔄</button>
-        <button class="icon-button header-emoji" id="logoutButton" aria-label="Sair">🚪</button>
+        <button class="icon-button header-emoji" id="refreshButton" type="button" aria-label="Atualizar informações" title="Atualizar">🔄</button>
+        <button class="icon-button header-emoji" id="logoutButton" type="button" aria-label="Sair do aplicativo" title="Sair">🚪</button>
       </div>
     </header>
+
+    <div class="drawer-backdrop hidden" id="menuBackdrop" aria-hidden="true"></div>
+    <aside class="side-menu" id="sideMenu" aria-label="Menu principal" aria-hidden="true" inert>
+      <div class="side-menu-head">
+        <img src="logo-360.png" alt="Grupo 360" class="side-menu-logo">
+        <button class="side-menu-close" id="closeMenuButton" type="button" aria-label="Fechar menu">✕</button>
+      </div>
+      <div class="side-menu-user">
+        <div class="side-menu-avatar" id="menuAvatar">FT</div>
+        <div class="side-menu-user-copy"><strong id="menuUserName">Colaborador</strong><small id="menuUserMeta">Grupo 360</small></div>
+      </div>
+      <nav class="side-menu-links" aria-label="Seções do aplicativo">
+        <button type="button" data-menu-page="home"><span>🏠</span>Início</button>
+        <button type="button" data-menu-page="schedule"><span>📅</span>Programação diária</button>
+        <button type="button" data-menu-page="communications"><span>📢</span>Comunicados</button>
+        <button type="button" data-menu-page="campaigns"><span>🎯</span>Campanhas</button>
+        <button type="button" data-menu-page="birthdays"><span>🎂</span>Aniversariantes</button>
+        <button type="button" data-menu-page="profile"><span>👤</span>Meu perfil</button>
+        <button type="button" data-menu-page="admin" id="menuAdminNav" class="hidden"><span>⚙️</span>Administração</button>
+      </nav>
+      <div class="side-menu-foot">
+        <button type="button" id="menuRefreshButton"><span>🔄</span>Atualizar informações</button>
+        <button type="button" id="menuLogoutButton"><span>🚪</span>Sair do aplicativo</button>
+        <small>APP DO COLABORADOR · v1.7.7</small>
+      </div>
+    </aside>
 
     <main class="main-content">
       <section id="page-home" class="page active">
@@ -91,7 +117,7 @@
             <h1 id="welcomeName">Olá!</h1>
             <p id="welcomeMeta" class="muted">Bem-vindo ao seu espaço de trabalho.</p>
           </div>
-          <div class="avatar" id="welcomeAvatar">360</div>
+          <button class="avatar" id="welcomeAvatar" type="button" aria-label="Abrir meu perfil" title="Meu perfil">360</button>
         </div>
 
         <section class="bank-hours-personal" id="homeBankHoursSection" aria-label="Meu banco de horas">
