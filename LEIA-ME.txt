@@ -1,0 +1,6 @@
+GITHUB PAGES — APP DO COLABORADOR 360 — v1.5.0
+
+Publique o conteúdo desta pasta na raiz do repositório APP_COLABORADOR_360.
+A URL do Apps Script já está configurada em app.js para a implantação fornecida. Não precisa editar esse endereço novamente, a menos que crie uma nova implantação com outra URL.
+
+ATENÇÃO: este pacote é somente frontend. Não coloque o Code.gs, CPFs, planilhas ou senhas no repositório público.
