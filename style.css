@@ -40,39 +40,43 @@
 /* Abertura institucional antes do login — Grupo 360 */
 .splash-screen{
   position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;justify-content:space-between;
-  min-height:100svh;padding:clamp(24px,5vh,54px) clamp(18px,5vw,32px) max(24px,env(safe-area-inset-bottom));
+  min-height:100svh;padding:clamp(20px,4vh,38px) clamp(18px,5vw,32px) max(20px,env(safe-area-inset-bottom));
   overflow:hidden;color:#fff;background:#061d3e url('splash-bg.png') center center/cover no-repeat;
   transition:opacity .48s ease,visibility .48s ease;
 }
-.splash-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,24,54,.28) 0%,rgba(4,26,58,.20) 45%,rgba(2,19,42,.62) 100%);pointer-events:none}
+.splash-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,24,54,.18) 0%,rgba(4,26,58,.12) 48%,rgba(2,19,42,.60) 100%);pointer-events:none}
 .splash-content,.splash-bottom{position:relative;z-index:1}
-.splash-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:clamp(22px,4vh,36px);padding-bottom:2vh}
+.splash-content{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:clamp(14px,2.6vh,24px);padding-top:clamp(38px,7.5vh,66px);padding-bottom:0}
+.splash-welcome{width:100%;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.48)}
+.splash-welcome h1{margin:0;color:#fff;font-size:clamp(27px,7.2vw,38px);line-height:1.08;font-weight:900;letter-spacing:-.7px}
+/* Logotipo 360: brilho neon aplicado diretamente ao contorno da marca, sem aro externo. */
 .splash-emblem{
-  position:relative;display:grid;place-items:center;width:clamp(190px,58vw,252px);aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 40% 30%,rgba(20,72,132,.98),rgba(5,27,61,.98) 72%);
-  border:2px solid #24d3ff;
-  box-shadow:0 0 0 5px rgba(0,190,255,.13),0 0 18px 4px rgba(0,190,255,.74),0 0 46px 9px rgba(0,145,255,.35),inset 0 0 28px rgba(0,190,255,.18);
+  position:relative;display:grid;place-items:center;
+  width:clamp(220px,66vw,300px);height:auto;aspect-ratio:auto;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
 }
-.splash-emblem:before{content:"";position:absolute;inset:9px;border-radius:50%;border:1px solid rgba(117,231,255,.52);box-shadow:inset 0 0 18px rgba(0,174,255,.16);pointer-events:none}
-.splash-emblem:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px solid rgba(0,194,255,.24);filter:blur(1px);pointer-events:none}
-.splash-emblem img{display:block;width:88%;height:88%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 8px rgba(0,174,255,.22))}
-.splash-welcome{width:100%;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.38)}
-.splash-welcome h1{margin:0;color:#fff;font-size:clamp(31px,7.7vw,42px);line-height:1.08;font-weight:900;letter-spacing:-.6px}
-.splash-welcome p{margin:13px 0 0;color:#8feaff;font-size:11px;font-weight:900;letter-spacing:2.5px}
-.splash-bottom{text-align:center;margin-top:auto;padding-top:clamp(18px,4vh,34px)}
+.splash-emblem:before,.splash-emblem:after{content:none;display:none}
+.splash-emblem img{
+  display:block;width:100%;height:auto;max-height:34vh;object-fit:contain;border-radius:0;
+  filter:drop-shadow(0 0 3px rgba(181,247,255,.98))
+         drop-shadow(0 0 8px rgba(0,205,255,.95))
+         drop-shadow(0 0 17px rgba(0,165,255,.82))
+         drop-shadow(0 0 29px rgba(0,125,255,.48));
+}
+.splash-bottom{text-align:center;margin-top:auto;padding-top:clamp(14px,3vh,26px)}
 .splash-progress{height:7px;width:min(76vw,310px);margin:0 auto 10px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden}
 .splash-progress span{display:block;width:8%;height:100%;border-radius:999px;background:linear-gradient(90deg,#08aeea,#b9f3ff);box-shadow:0 0 12px rgba(0,190,255,.7);animation:splashLoading 5s ease-in-out forwards}
 .splash-loading-label{font-size:12px;font-weight:700;color:#e0f2ff;letter-spacing:.35px}
-.splash-motto{margin-top:clamp(16px,3.5vh,28px);font-size:10px;font-weight:900;letter-spacing:2.2px;color:#a9eaff}
-.splash-version{margin-top:10px;color:rgba(207,238,255,.82);font-size:9px;font-weight:800;letter-spacing:1.3px}
+.splash-motto{margin-top:clamp(14px,3vh,24px);font-size:10px;font-weight:900;letter-spacing:2.2px;color:#a9eaff}
+.splash-version{margin-top:9px;color:rgba(207,238,255,.86);font-size:9px;font-weight:800;letter-spacing:1.3px}
 .splash-screen.splash-exit{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes splashLoading{0%{width:5%}35%{width:36%}70%{width:72%}100%{width:100%}}
 
 /* A logo branca e limpa na tela de login; dentro do app permanece a logo azul. */
 .login-brand{background:#fff;border-radius:0;padding:0;margin:0 auto 17px;max-width:350px;overflow:hidden}
 .login-brand img{display:block;width:100%;height:auto;max-height:155px;object-fit:contain}
-@media(max-height:740px){.splash-screen{padding-top:20px;padding-bottom:max(18px,env(safe-area-inset-bottom))}.splash-content{gap:17px}.splash-emblem{width:min(52vw,205px)}.splash-welcome h1{font-size:30px}.splash-bottom{padding-top:14px}.splash-motto{margin-top:14px}}
-@media(min-width:700px){.splash-screen{background-position:center 57%}.splash-emblem{width:245px}.splash-content{gap:26px}}
+@media(max-height:740px){.splash-screen{padding-top:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}.splash-content{padding-top:clamp(30px,6vh,46px);gap:14px}.splash-emblem{width:clamp(205px,62vw,260px)}.splash-welcome h1{font-size:clamp(25px,6.8vw,31px)}.splash-bottom{padding-top:11px}.splash-motto{margin-top:12px}.splash-version{margin-top:7px}}
+@media(min-width:700px){.splash-screen{background-position:center 57%}.splash-emblem{width:260px}.splash-content{padding-top:52px;gap:23px}}
 
 
 /* Login por nome + troca obrigatória de senha no primeiro acesso */

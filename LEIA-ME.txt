@@ -1,13 +1,13 @@
-GITHUB PAGES — APP DO COLABORADOR 360 — v1.6.1
+APP DO COLABORADOR 360 — FRONTEND v1.7.1
 
-Publique TODO o conteúdo deste ZIP na raiz do repositório APP_COLABORADOR_360, substituindo os arquivos existentes.
+Atualização visual da tela de abertura:
+- Logotipo oficial enviado pelo usuário dentro do aro neon azul.
+- Texto “Bem-vindo, colaborador!” reposicionado acima do emblema.
+- Removida a legenda “GRUPO 360 MANUTENÇÃO” abaixo da saudação.
+- Demais telas, login, API e funcionalidades preservadas.
 
-A URL do Apps Script já está configurada em app.js para a implantação fornecida. Não precisa editar esse endereço novamente, a menos que crie uma nova implantação com outra URL.
+Publicação: enviar todos os arquivos desta pasta para a raiz do repositório GitHub Pages, substituindo os anteriores. Não é necessário alterar o Apps Script nem a planilha.
 
-NOVA IDENTIDADE VISUAL:
-- A tela de abertura institucional aparece ANTES do login.
-- A tela de login usa a logo oficial com fundo branco.
-- Dentro do aplicativo, a barra superior mantém a logo com fundo azul.
-- Os arquivos splash-bg.png e logo-360-login.png é usada no login; logo-360-emblem.png e splash-bg.png são usados na abertura.
-
-ATENÇÃO: este pacote é somente frontend. Não coloque o Code.gs, CPFs, planilhas ou senhas no repositório público.
+Versao do frontend: 1.7.2
+Atualizacao visual: brilho neon azul aplicado no contorno do logotipo original, sem aro circular externo.
+O Code.gs e a planilha nao precisam ser atualizados.
