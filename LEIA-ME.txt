@@ -1,15 +1,15 @@
-APP DO COLABORADOR 360 — FRONTEND v1.7.3
+APP DO COLABORADOR 360 — FRONTEND v1.7.5
 
-CORREÇÃO DO RETORNO DO LOGIN
-- Cada requisição leva um identificador único e o backend o devolve.
-- O frontend aceita mensagens enviadas pelo parent/top do HTML Service.
-- Tempo limite ampliado para 40 segundos, com aviso mais claro.
+Atualização visual:
+- Logo horizontal maior, com fundo transparente e integrado ao azul do cabeçalho.
+- Ícones inferiores redesenhados em SVG: Início, Programação, Avisos, Perfil e Admin.
+- Ícones de atalhos, banco de horas, campanhas e comunicados padronizados.
+- Cache do Service Worker atualizado para v1.7.5.
 
 INSTALAÇÃO
-1. No Apps Script, substitua o Code.gs pelo arquivo Code.gs_APP_COLABORADOR_360_v1.7.3.gs.
-2. Salve e implante como NOVA VERSÃO, mantendo a URL /exec.
-3. Publique todos os arquivos deste ZIP na raiz do repositório GitHub Pages, substituindo os anteriores.
-4. Feche e abra novamente o aplicativo. Se estiver instalado como PWA, force o encerramento e reabra para atualizar o cache.
+1. Extraia este ZIP.
+2. Envie todos os arquivos para a raiz do repositório APP_COLABORADOR_360, substituindo os anteriores.
+3. Faça Commit changes.
+4. Feche e reabra o app instalado. Se continuar mostrando o visual antigo, feche o app completamente e limpe os dados/cache do app ou remova e instale novamente pelo GitHub Pages.
 
-A API_URL está configurada para o Web App fornecido pela administração.
-Não publique Code.gs nem a planilha com dados pessoais no GitHub.
+Não é necessário alterar o Apps Script nem a planilha.

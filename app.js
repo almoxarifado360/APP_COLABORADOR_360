@@ -247,7 +247,11 @@ function renderNotices(items, host) {
 }
 function noticeIcon(category) {
   const c=norm(category);
-  if(c.includes('trein'))return '🎓'; if(c.includes('proced'))return '🧰'; if(c.includes('reun'))return '👥'; if(c.includes('inform'))return 'ℹ️'; return '📢';
+  if (c.includes('trein')) return `<svg viewBox="0 0 24 24"><path d="m3 9 9-5 9 5-9 5-9-5Z"/><path d="M7 11v5c3 2.5 7 2.5 10 0v-5M21 9v6"/></svg>`;
+  if (c.includes('proced')) return `<svg viewBox="0 0 24 24"><path d="M4 7h16v13H4zM8 7V4h8v3M8 12h8M8 16h5"/></svg>`;
+  if (c.includes('reun')) return `<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20a6 6 0 0 1 12 0M14 15a5 5 0 0 1 7 5"/></svg>`;
+  if (c.includes('inform')) return `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg>`;
+  return `<svg viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="M7 15l2 5M16 9a4 4 0 0 1 0 6M19 7a7 7 0 0 1 0 10"/></svg>`;
 }
 function renderCampaignPage(items) {
   const host=$('#campaignsList');
