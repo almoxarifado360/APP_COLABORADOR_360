@@ -1,13 +1,15 @@
-APP DO COLABORADOR 360 — FRONTEND v1.7.1
+APP DO COLABORADOR 360 — FRONTEND v1.7.3
 
-Atualização visual da tela de abertura:
-- Logotipo oficial enviado pelo usuário dentro do aro neon azul.
-- Texto “Bem-vindo, colaborador!” reposicionado acima do emblema.
-- Removida a legenda “GRUPO 360 MANUTENÇÃO” abaixo da saudação.
-- Demais telas, login, API e funcionalidades preservadas.
+CORREÇÃO DO RETORNO DO LOGIN
+- Cada requisição leva um identificador único e o backend o devolve.
+- O frontend aceita mensagens enviadas pelo parent/top do HTML Service.
+- Tempo limite ampliado para 40 segundos, com aviso mais claro.
 
-Publicação: enviar todos os arquivos desta pasta para a raiz do repositório GitHub Pages, substituindo os anteriores. Não é necessário alterar o Apps Script nem a planilha.
+INSTALAÇÃO
+1. No Apps Script, substitua o Code.gs pelo arquivo Code.gs_APP_COLABORADOR_360_v1.7.3.gs.
+2. Salve e implante como NOVA VERSÃO, mantendo a URL /exec.
+3. Publique todos os arquivos deste ZIP na raiz do repositório GitHub Pages, substituindo os anteriores.
+4. Feche e abra novamente o aplicativo. Se estiver instalado como PWA, force o encerramento e reabra para atualizar o cache.
 
-Versao do frontend: 1.7.2
-Atualizacao visual: brilho neon azul aplicado no contorno do logotipo original, sem aro circular externo.
-O Code.gs e a planilha nao precisam ser atualizados.
+A API_URL está configurada para o Web App fornecido pela administração.
+Não publique Code.gs nem a planilha com dados pessoais no GitHub.

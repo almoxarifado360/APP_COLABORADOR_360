@@ -59,7 +59,8 @@ function apiPost(payload) {
     const input = $('#postPayload');
     const frame = $('#postFrame');
     let done = false;
-    const timeout = setTimeout(() => finish(new Error('O servidor não confirmou a operação. Confira a planilha antes de repetir.')), 22000);
+    const requestId = `COL360-${Date.now()}-${Math.random().toString(36).slice(2,11)}`;
+    const timeout = setTimeout(() => finish(new Error('O Apps Script não respondeu em 40 segundos. Confira se a implantação foi atualizada e se o acesso está configurado como “Qualquer pessoa”.')), 40000);
     function finish(error, result) {
       if (done) return;
       done = true;
@@ -68,8 +69,9 @@ function apiPost(payload) {
       state.pendingPost = null;
       error ? reject(error) : resolve(result);
     }
-    state.pendingPost = {finish};
+    state.pendingPost = {finish, requestId};
     payload._origin = window.location.origin;
+    payload._requestId = requestId;
     input.value = JSON.stringify(payload);
     form.action = API_URL;
     try { form.submit(); } catch (err) { finish(err); }
@@ -79,12 +81,18 @@ function apiPost(payload) {
 }
 window.addEventListener('message', event => {
   const data = event.data;
-  const responseFrame = $('#postFrame');
-  if (event.source !== responseFrame.contentWindow) return;
-  if (!data || data.source !== APP_SOURCE || !state.pendingPost) return;
+  const pending = state.pendingPost;
+  if (!data || data.source !== APP_SOURCE || !pending) return;
+  // Aceita somente respostas do Google Apps Script/Googleusercontent com o
+  // identificador exato da chamada ativa. Isso também cobre o frame intermediário.
+  const originHost = (() => { try { return new URL(event.origin).hostname; } catch (_) { return ''; } })();
+  const trustedOrigin = originHost === 'script.google.com' || originHost === 'googleusercontent.com' || originHost.endsWith('.googleusercontent.com');
+  if (!trustedOrigin) return;
+  if (String(data._requestId || '') !== pending.requestId) return;
   const copy = {...data};
   delete copy.source;
-  state.pendingPost.finish(null, copy);
+  delete copy._requestId;
+  pending.finish(null, copy);
 });
 
 function setLoggedIn(visible) {
