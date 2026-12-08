@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#123f7b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Colaborador 360">
+  <meta name="description" content="Central de programação e comunicação interna do Grupo 360 Manutenção.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <title>App do Colaborador | Grupo 360</title>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand"><img src="logo-360.png" alt="Grupo 360 Manutenção"></div>
+      <div class="login-title">APP DO COLABORADOR</div>
+      <p class="login-subtitle">Programação, comunicados e informações da 360 em um só lugar.</p>
+      <form id="loginForm" class="stack">
+        <label for="loginCode">Código do colaborador</label>
+        <input id="loginCode" name="codigo" autocomplete="username" required placeholder="Digite seu código">
+        <label for="loginPassword">Senha</label>
+        <input id="loginPassword" name="senha" type="password" autocomplete="current-password" required placeholder="Digite sua senha">
+        <button class="btn btn-primary btn-large" type="submit">Entrar no aplicativo</button>
+      </form>
+      <p class="login-help">Problemas para acessar? Procure a administração.</p>
+      <div class="login-footer">GRUPO 360 MANUTENÇÃO · BOMBAS, MOTORES & AUTOMAÇÃO</div>
+    </div>
+  </section>
+
+  <div id="appView" class="app-shell hidden">
+    <header class="topbar">
+      <button class="icon-button" id="menuButton" aria-label="Abrir menu">☰</button>
+      <img src="logo-360.png" alt="Grupo 360" class="topbar-logo">
+      <div class="topbar-actions">
+        <button class="icon-button" id="refreshButton" aria-label="Atualizar">↻</button>
+        <button class="icon-button" id="logoutButton" aria-label="Sair">⇥</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section id="page-home" class="page active">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow" id="todayLabel">CENTRAL DO COLABORADOR</div>
+            <h1 id="welcomeName">Olá!</h1>
+            <p id="welcomeMeta" class="muted">Bem-vindo ao seu espaço de trabalho.</p>
+          </div>
+          <div class="avatar" id="welcomeAvatar">360</div>
+        </div>
+
+        <section class="bank-hours-personal" id="homeBankHoursSection" aria-label="Meu banco de horas">
+          <div class="bank-hours-personal-head"><div><span class="eyebrow">MEU SALDO</span><h2>Banco de horas</h2></div><span class="bank-clock-icon">◷</span></div>
+          <div class="bank-hours-personal-body">
+            <strong id="myBankHoursValue">—</strong>
+            <span id="myBankHoursStatus">Aguardando atualização da administração</span>
+          </div>
+          <small id="myBankHoursUpdated" class="bank-hours-updated">Saldo informado pelo Velti.</small>
+        </section>
+
+        <section class="campaign-section" aria-label="Campanhas em destaque">
+          <div class="section-heading"><div><span class="eyebrow">FIQUE POR DENTRO</span><h2>Campanhas da 360</h2></div><button class="text-button" data-go="campaigns">Ver todas</button></div>
+          <div id="campaignCarousel" class="campaign-carousel">
+            <div class="campaign-empty"><span>📣</span><strong>Campanhas e novidades</strong><small>As campanhas da empresa aparecerão aqui.</small></div>
+          </div>
+          <div id="campaignDots" class="carousel-dots" aria-label="Navegação das campanhas"></div>
+        </section>
+
+        <section class="quick-grid" aria-label="Atalhos">
+          <button class="quick-card" data-go="schedule"><span class="quick-icon">🗓️</span><strong>Programação do dia</strong><small>Equipes e destinos</small></button>
+          <button class="quick-card" data-go="communications"><span class="quick-icon">📢</span><strong>Comunicados</strong><small>Avisos da empresa</small></button>
+          <button class="quick-card" data-go="campaigns"><span class="quick-icon">🎯</span><strong>Campanhas</strong><small>Ações e novidades</small></button>
+          <button class="quick-card" data-go="birthdays"><span class="quick-icon">🎂</span><strong>Aniversariantes</strong><small>Datas especiais</small></button>
+        </section>
+
+        <section class="section-block">
+          <div class="section-heading"><div><span class="eyebrow">ORGANIZAÇÃO DO DIA</span><h2>Programação de hoje</h2></div><button class="text-button" data-go="schedule">Ver programação</button></div>
+          <div id="homeSchedule" class="card-list"><div class="loading-card">Carregando programação...</div></div>
+        </section>
+
+        <section class="section-block two-column-block">
+          <div class="section-heading"><div><span class="eyebrow">INFORMAÇÃO</span><h2>Últimos comunicados</h2></div><button class="text-button" data-go="communications">Ver todos</button></div>
+          <div id="homeCommunications" class="card-list"></div>
+        </section>
+
+        <section class="section-block" id="homeBirthdaysSection">
+          <div class="section-heading"><div><span class="eyebrow">DATAS ESPECIAIS</span><h2>Aniversariantes do mês</h2></div><button class="text-button" data-go="birthdays">Ver todos</button></div>
+          <div id="homeBirthdays" class="birthday-strip"></div>
+        </section>
+      </section>
+
+      <section id="page-schedule" class="page">
+        <div class="page-title-row"><div><span class="eyebrow">EQUIPES E VEÍCULOS</span><h1>Programação diária</h1><p class="muted">Sua equipe aparece primeiro. As demais também ficam disponíveis para consulta.</p></div></div>
+        <div class="filter-bar">
+          <label class="date-control">Data <input id="scheduleDate" type="date"></label>
+          <div class="segmented" role="group" aria-label="Filtro de equipes"><button class="selected" data-scope="all">Todas</button><button data-scope="mine">Minha equipe</button></div>
+        </div>
+        <div id="scheduleList" class="card-list"><div class="loading-card">Carregando...</div></div>
+      </section>
+
+      <section id="page-communications" class="page">
+        <div class="page-title-row"><div><span class="eyebrow">INFORMAÇÕES DA EMPRESA</span><h1>Comunicados</h1><p class="muted">Avisos, procedimentos, reuniões e informações internas.</p></div></div>
+        <div id="communicationsList" class="card-list"></div>
+      </section>
+
+      <section id="page-campaigns" class="page">
+        <div class="page-title-row"><div><span class="eyebrow">AÇÕES E NOVIDADES</span><h1>Campanhas</h1><p class="muted">Acompanhe as campanhas mensais e anuais da 360.</p></div></div>
+        <div id="campaignsList" class="campaign-list"></div>
+      </section>
+
+      <section id="page-birthdays" class="page">
+        <div class="page-title-row"><div><span class="eyebrow">DATAS ESPECIAIS</span><h1>Aniversariantes</h1><p class="muted">Quem comemora mais um ano neste mês.</p></div></div>
+        <div id="birthdaysList" class="card-list"></div>
+      </section>
+
+      <section id="page-profile" class="page">
+        <div class="page-title-row"><div><span class="eyebrow">SEUS DADOS</span><h1>Meu perfil</h1></div></div>
+        <div id="profileCard" class="profile-card"></div>
+        <div class="panel-card">
+          <h2>Alterar senha</h2>
+          <form id="changePasswordForm" class="stack">
+            <label>Senha atual<input name="senhaAtual" type="password" required></label>
+            <label>Nova senha<input name="novaSenha" type="password" minlength="8" required></label>
+            <button class="btn btn-primary" type="submit">Salvar nova senha</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="page-admin" class="page">
+        <div class="page-title-row"><div><span class="eyebrow">ÁREA RESTRITA</span><h1>Administração</h1><p class="muted">Gerencie a programação e publique informações para a equipe.</p></div></div>
+        <div class="admin-tabs" id="adminTabs">
+          <button class="selected" data-admin-tab="schedule">Programação</button>
+          <button data-admin-tab="campaigns">Campanhas</button>
+          <button data-admin-tab="communications">Comunicados</button>
+          <button data-admin-tab="people">Colaboradores</button>
+          <button data-admin-tab="bankhours">Banco de horas</button>
+          <button data-admin-tab="fleet">Equipes e veículos</button>
+          <button data-admin-tab="reads">Leituras</button>
+        </div>
+
+        <div id="admin-schedule" class="admin-panel active">
+          <div class="panel-card">
+            <div class="form-title-row"><div><h2>Publicar programação</h2><p class="muted">Cadastre uma equipe, o veículo e os locais de atendimento do dia.</p></div></div>
+            <label>Data da programação<input type="date" id="adminScheduleDate"></label>
+            <div class="paste-box">
+              <label for="whatsappScheduleText">Colar programação do WhatsApp</label>
+              <textarea id="whatsappScheduleText" rows="7" placeholder="Cole aqui a mensagem do Leonardo. Ex.:
+*Atividades Quinta-feira — 03/11*
+
+*Betinho/Dudu*
+- TrensRJ - Vistorias/Melhorias/Atendimentos
+
+*Victor/Matheus*
+*Mobi*
+- Guanabara - Vistorias/Melhorias/Atendimentos"></textarea>
+              <p class="form-help">O app identifica equipe, veículo (quando estiver em uma linha em negrito) e destinos. Confira a prévia antes de publicar.</p>
+              <button class="btn btn-secondary" type="button" id="parseWhatsAppButton">Interpretar mensagem e preencher equipes</button>
+            </div>
+            <div id="scheduleEditor" class="schedule-editor"></div>
+            <div class="button-row"><button class="btn btn-secondary" id="addTeamSchedule">+ Adicionar equipe</button><button class="btn btn-primary" id="publishSchedule">Publicar programação</button></div>
+          </div>
+          <div class="panel-card"><h2>Programação já publicada</h2><div id="adminCurrentSchedule" class="admin-record-list"></div></div>
+        </div>
+
+        <div id="admin-campaigns" class="admin-panel">
+          <div class="panel-card">
+            <h2>Nova campanha / banner</h2>
+            <form id="campaignForm" class="stack">
+              <input type="hidden" name="id">
+              <label>Título<input name="titulo" required placeholder="Ex.: Segurança em primeiro lugar"></label>
+              <label>Texto de apoio<textarea name="texto" rows="2" placeholder="Mensagem da campanha"></textarea></label>
+              <label>Imagem do banner (link HTTPS)<input name="imagemUrl" type="url" placeholder="https://..."></label>
+              <label>Link ao clicar (opcional)<input name="linkUrl" type="url" placeholder="https://..."></label>
+              <div class="form-grid"><label>Início<input name="dataInicio" type="date" required></label><label>Fim<input name="dataFim" type="date" required></label><label>Ordem no carrossel<input name="ordem" type="number" value="1" min="1"></label></div>
+              <button class="btn btn-primary" type="submit">Salvar campanha</button>
+            </form>
+          </div>
+          <div class="panel-card"><h2>Campanhas cadastradas</h2><div id="adminCampaignList" class="admin-record-list"></div></div>
+        </div>
+
+        <div id="admin-communications" class="admin-panel">
+          <div class="panel-card">
+            <h2>Novo comunicado</h2>
+            <form id="communicationForm" class="stack">
+              <input type="hidden" name="id">
+              <label>Título<input name="titulo" required></label>
+              <label>Mensagem<textarea name="texto" rows="4" required placeholder="Escreva o comunicado..."></textarea></label>
+              <div class="form-grid"><label>Categoria<select name="categoria"><option>Aviso</option><option>Procedimento</option><option>Treinamento</option><option>Reunião</option><option>Informativo</option></select></label><label>Público<select name="publico" id="communicationAudience"><option value="TODOS">Todos</option><option value="EQUIPE">Uma equipe</option><option value="INDIVIDUAL">Um colaborador</option></select></label></div>
+              <div id="communicationTeamField" class="hidden"><label>Equipe<input name="equipe" list="teamOptions"></label></div>
+              <div id="communicationPersonField" class="hidden"><label>Colaborador<select name="destinatarioCodigo" id="communicationPerson"></select></label></div>
+              <div class="form-grid"><label>Início<input name="dataInicio" type="date" required></label><label>Fim<input name="dataFim" type="date" required></label></div>
+              <button class="btn btn-primary" type="submit">Publicar comunicado</button>
+            </form>
+          </div>
+          <div class="panel-card"><h2>Comunicados cadastrados</h2><div id="adminCommunicationList" class="admin-record-list"></div></div>
+        </div>
+
+        <div id="admin-people" class="admin-panel">
+          <div class="panel-card">
+            <h2>Cadastrar colaborador</h2>
+            <form id="personForm" class="stack">
+              <input type="hidden" name="id">
+              <input type="hidden" name="ativo" value="SIM">
+              <div class="form-grid"><label>Código de acesso<input name="codigo" required></label><label>Nome completo<input name="nome" required></label></div>
+              <div class="form-grid"><label>Empresa<select name="empresa"><option value="">Selecione</option><option>AJ</option><option>PUMPTEC</option><option>ESTAGIARIA</option><option>FREELANCER</option><option>--</option></select></label><label>CPF<input name="cpf" inputmode="numeric" placeholder="000.000.000-00"></label></div>
+              <div class="form-grid"><label>Data de admissão<input name="dataAdmissao" type="date"></label><label>Função<input name="funcao"></label></div>
+              <div class="form-grid"><label>Equipe<input name="equipe" list="teamOptions"></label><label>Data de nascimento<input name="dataNascimento" type="date"></label></div>
+              <div class="form-grid"><label>E-mail (opcional)<input name="email" type="email"></label><label>Perfil<select name="perfil"><option value="COLABORADOR">Colaborador</option><option value="ADMIN">Administrador</option></select></label></div>
+              <label>Senha inicial / nova senha<input name="senha" type="password" minlength="8" placeholder="Mínimo 8 caracteres"></label>
+              <button class="btn btn-primary" type="submit">Salvar colaborador</button>
+            </form>
+          </div>
+          <div class="panel-card"><h2>Colaboradores cadastrados</h2><div id="adminPeopleList" class="admin-record-list"></div></div>
+        </div>
+
+        <div id="admin-bankhours" class="admin-panel">
+          <div class="bank-admin-summary">
+            <div class="bank-metric positive"><small>Total de horas positivas</small><strong id="bankPositiveTotal">+00:00</strong></div>
+            <div class="bank-metric negative"><small>Total negativo / a compensar</small><strong id="bankDebtTotal">00:00</strong></div>
+            <div class="bank-metric"><small>Colaboradores atualizados</small><strong id="bankUpdatedCount">0</strong><span id="bankMissingCount">0 sem saldo atualizado</span></div>
+          </div>
+          <div class="panel-card">
+            <h2>Atualizar saldo de um colaborador</h2>
+            <p class="muted">Informe o campo “Saldo Atual” do Velti. Use + para saldo positivo e - para horas devidas.</p>
+            <form id="bankHourForm" class="stack">
+              <label>Colaborador<select name="codigo" id="bankPersonSelect" required><option value="">Selecione</option></select></label>
+              <div class="form-grid"><label>Saldo atual (HH:MM)<input name="saldo" required placeholder="Ex.: +12:30 ou -03:45" autocomplete="off"></label><label>Data de referência<input name="dataReferencia" id="bankReferenceDate" type="date" required></label></div>
+              <label>Observações (opcional)<input name="observacoes" placeholder="Ex.: Relatório Velti - fechamento novembro"></label>
+              <button class="btn btn-primary" type="submit">Salvar saldo</button>
+            </form>
+          </div>
+          <div class="panel-card">
+            <h2>Importar lista do Velti</h2>
+            <p class="muted">Cole as linhas copiadas do relatório sintético. O formato simples é <b>código ou nome; saldo atual</b>. Se copiar as colunas do relatório, deixe o colaborador na primeira coluna e “Saldo Atual” por último.</p>
+            <label>Data de referência<input id="bankImportReferenceDate" type="date"></label>
+            <label>Dados do relatório<textarea id="bankImportText" rows="6" placeholder="Código ou nome;Saldo Atual
+COL001;+12:30
+COL002;-03:45"></textarea></label>
+            <p class="form-help">A importação confere todos os colaboradores antes de gravar. Se encontrar uma linha sem correspondência ou saldo inválido, cancela o lote inteiro para evitar dados parciais.</p>
+            <button class="btn btn-secondary" type="button" id="importBankHoursButton">Importar saldos</button>
+          </div>
+          <div class="panel-card">
+            <h2>Saldos cadastrados</h2>
+            <p class="muted">A administração vê todos os saldos. Cada colaborador vê somente o próprio.</p>
+            <div id="adminBankHourList" class="admin-record-list"></div>
+          </div>
+        </div>
+
+        <div id="admin-reads" class="admin-panel">
+          <div class="panel-card"><h2>Confirmações de leitura</h2><p class="muted">Veja quem abriu/confirmou os comunicados e campanhas.</p><div id="adminReadList" class="admin-record-list"></div></div>
+        </div>
+
+        <div id="admin-fleet" class="admin-panel">
+          <div class="panel-card">
+            <h2>Cadastrar equipe</h2>
+            <form id="teamForm" class="stack">
+              <label>Nome da equipe<input name="nome" required placeholder="Ex.: Betinho / Dudu"></label>
+              <label>Colaboradores<input name="colaboradores" placeholder="Nomes separados por /"></label>
+              <label>Ordem de exibição<input name="ordem" type="number" value="1"></label>
+              <button class="btn btn-primary" type="submit">Salvar equipe</button>
+            </form>
+          </div>
+          <div class="panel-card">
+            <h2>Cadastrar veículo</h2>
+            <form id="vehicleForm" class="stack">
+              <label>Nome do veículo<input name="nome" required placeholder="Ex.: Strada LRG"></label>
+              <div class="form-grid"><label>Placa<input name="placa"></label><label>Descrição<input name="descricao" placeholder="Modelo / observações"></label></div>
+              <button class="btn btn-primary" type="submit">Salvar veículo</button>
+            </form>
+          </div>
+          <div class="panel-card"><h2>Cadastros ativos</h2><div id="adminFleetList" class="admin-record-list"></div></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegação principal">
+      <button class="active" data-page="home"><span>⌂</span><small>Início</small></button>
+      <button data-page="schedule"><span>🗓</span><small>Programação</small></button>
+      <button data-page="communications"><span>📢</span><small>Avisos</small></button>
+      <button data-page="profile"><span>♙</span><small>Perfil</small></button>
+      <button id="adminNav" data-page="admin" class="hidden"><span>⚙</span><small>Admin</small></button>
+    </nav>
+  </div>
+
+  <datalist id="teamOptions"></datalist>
+  <iframe name="postFrame" id="postFrame" title="Retorno do servidor" class="hidden-frame"></iframe>
+  <form id="postForm" method="post" target="postFrame" class="hidden-frame"><input name="payload" id="postPayload"></form>
+  <script src="app.js"></script>
+</body>
+</html>

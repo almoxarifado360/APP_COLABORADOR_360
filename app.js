@@ -1,0 +1,638 @@
+/* APP DO COLABORADOR 360 — frontend GitHub Pages */
+const API_URL = 'COLE_A_URL_DO_WEB_APP_APPS_SCRIPT_AQUI';
+const APP_SOURCE = 'APP_COLABORADOR_360';
+const state = {
+  token: sessionStorage.getItem('colab360_token') || '',
+  user: null,
+  initial: null,
+  admin: null,
+  scheduleScope: 'all',
+  carouselIndex: 0,
+  carouselTimer: null,
+  pendingPost: null,
+  postBusy: false
+};
+
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+function todayISO() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+}
+function esc(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function norm(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
+}
+function formatDate(value, options = {}) {
+  if (!value) return '—';
+  const parts = String(value).split('-');
+  if (parts.length === 3) {
+    const d = new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2]), 12);
+    return d.toLocaleDateString('pt-BR', options);
+  }
+  return value;
+}
+function showToast(message, duration = 3200) {
+  const el = $('#toast');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(showToast.timer);
+  showToast.timer = setTimeout(() => el.classList.remove('show'), duration);
+}
+function apiConfigured() {
+  return API_URL && API_URL.startsWith('https://script.google.com/macros/s/') && API_URL.endsWith('/exec');
+}
+function apiGet(action, params = {}) {
+  // Usa POST autenticado para evitar enviar o token de sessão na URL.
+  return apiPost({acao:action, ...params});
+}
+
+function apiPost(payload) {
+  return new Promise((resolve, reject) => {
+    if (!apiConfigured()) return reject(new Error('Configure a URL do Google Apps Script no arquivo app.js antes de usar o aplicativo.'));
+    if (state.postBusy) return reject(new Error('Aguarde a operação anterior terminar.'));
+    state.postBusy = true;
+    const form = $('#postForm');
+    const input = $('#postPayload');
+    const frame = $('#postFrame');
+    let done = false;
+    const timeout = setTimeout(() => finish(new Error('O servidor não confirmou a operação. Confira a planilha antes de repetir.')), 22000);
+    function finish(error, result) {
+      if (done) return;
+      done = true;
+      clearTimeout(timeout);
+      state.postBusy = false;
+      state.pendingPost = null;
+      error ? reject(error) : resolve(result);
+    }
+    state.pendingPost = {finish};
+    payload._origin = window.location.origin;
+    input.value = JSON.stringify(payload);
+    form.action = API_URL;
+    try { form.submit(); } catch (err) { finish(err); }
+    // Keep a reference to avoid an unused variable warning in older browsers.
+    void frame;
+  });
+}
+window.addEventListener('message', event => {
+  const data = event.data;
+  const responseFrame = $('#postFrame');
+  if (event.source !== responseFrame.contentWindow) return;
+  if (!data || data.source !== APP_SOURCE || !state.pendingPost) return;
+  const copy = {...data};
+  delete copy.source;
+  state.pendingPost.finish(null, copy);
+});
+
+function setLoggedIn(visible) {
+  $('#loginView').classList.toggle('hidden', visible);
+  $('#appView').classList.toggle('hidden', !visible);
+}
+function currentUserInitials(name) {
+  return String(name || '360').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+}
+function goPage(page) {
+  $$('.page').forEach(el => el.classList.toggle('active', el.id === `page-${page}`));
+  $$('.bottom-nav [data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  if (page === 'schedule') loadSchedule($('#scheduleDate').value || todayISO());
+  if (page === 'admin') loadAdminData();
+  if (page === 'profile') renderProfile();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function loadInitial() {
+  try {
+    const result = await apiGet('dadosIniciais', {token:state.token, data:todayISO()});
+    if (!result || !result.sucesso) throw new Error(result && result.erro || 'Não foi possível carregar os dados.');
+    state.initial = result;
+    state.user = result.usuario;
+    renderAll();
+    setLoggedIn(true);
+  } catch (err) {
+    sessionStorage.removeItem('colab360_token');
+    state.token = '';
+    setLoggedIn(false);
+    if (err.message.includes('sessão') || err.message.includes('Sessão')) showToast('Sua sessão expirou. Entre novamente.');
+    else if (apiConfigured()) showToast(err.message);
+  }
+}
+async function refreshAll() {
+  const button = $('#refreshButton');
+  button.classList.add('spinning');
+  try {
+    const result = await apiGet('dadosIniciais', {token:state.token, data:todayISO()});
+    if (!result.sucesso) throw new Error(result.erro || 'Falha ao atualizar.');
+    state.initial = result; state.user = result.usuario; renderAll(); showToast('Informações atualizadas.');
+  } catch (err) { showToast(err.message); }
+  finally { button.classList.remove('spinning'); }
+}
+function renderAll() {
+  const d = state.initial || {};
+  $('#welcomeName').textContent = `Olá, ${(d.usuario && d.usuario.nome || 'colaborador').split(' ')[0]}!`;
+  $('#welcomeMeta').textContent = [d.usuario && d.usuario.empresa, d.usuario && d.usuario.funcao, d.usuario && d.usuario.equipe].filter(Boolean).join(' · ') || 'Bem-vindo ao seu espaço de trabalho.';
+  $('#welcomeAvatar').textContent = currentUserInitials(d.usuario && d.usuario.nome);
+  $('#todayLabel').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}).toUpperCase();
+  $('#adminNav').classList.toggle('hidden', !d.admin);
+  renderCarousel(d.campanhas || []);
+  renderScheduleCards(d.programacoes || [], $('#homeSchedule'));
+  renderNotices(d.comunicados || [], $('#homeCommunications'));
+  renderBirthdays(d.aniversariantes || [], $('#homeBirthdays'), true);
+  renderCampaignPage(d.campanhas || []);
+  renderNotices(d.comunicados || [], $('#communicationsList'));
+  renderBirthdays(d.aniversariantes || [], $('#birthdaysList'), false);
+  renderProfile();
+  renderMyBankHours(d.bancoHoras || null);
+}
+
+function renderCarousel(campaigns) {
+  const host = $('#campaignCarousel'), dots = $('#campaignDots');
+  clearInterval(state.carouselTimer);
+  if (!campaigns.length) {
+    host.innerHTML = '<div class="campaign-empty"><span>📣</span><strong>Campanhas e novidades</strong><small>As campanhas publicadas pela 360 aparecerão aqui.</small></div>';
+    dots.innerHTML = ''; return;
+  }
+  state.carouselIndex = Math.min(state.carouselIndex, campaigns.length-1);
+  function draw() {
+    const c = campaigns[state.carouselIndex];
+    const slide = document.createElement('div');
+    slide.className = 'campaign-slide';
+    if (c.IMAGEM_URL && /^https:\/\//i.test(c.IMAGEM_URL)) {
+      slide.classList.add('has-image');
+      slide.style.backgroundImage = `url("${c.IMAGEM_URL.replace(/["\\]/g,'')}")`;
+    }
+    slide.innerHTML = `<div class="campaign-count">${state.carouselIndex+1} / ${campaigns.length}</div><div class="campaign-copy"><span class="tag">${esc(c.CATEGORIA || 'Campanha 360')}</span><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO || 'Confira esta ação da Grupo 360 Manutenção.')}</p></div>`;
+    slide.addEventListener('click', () => {
+      markRead('CAMPANHA', c.ID);
+      if (c.LINK_URL && /^https:\/\//i.test(c.LINK_URL)) window.open(c.LINK_URL,'_blank','noopener');
+      else goPage('campaigns');
+    });
+    host.replaceChildren(slide);
+    dots.innerHTML = campaigns.map((_,i)=>`<button class="carousel-dot ${i===state.carouselIndex?'active':''}" data-dot="${i}" aria-label="Campanha ${i+1}"></button>`).join('');
+  }
+  draw();
+  dots.onclick = event => {
+    const btn = event.target.closest('[data-dot]');
+    if (!btn) return;
+    state.carouselIndex = Number(btn.dataset.dot); draw(); restart();
+  };
+  function restart() {
+    clearInterval(state.carouselTimer);
+    if (campaigns.length > 1) state.carouselTimer = setInterval(() => { state.carouselIndex=(state.carouselIndex+1)%campaigns.length; draw(); }, 6000);
+  }
+  restart();
+}
+
+function renderScheduleCards(programs, host) {
+  if (!programs || !programs.length) {
+    host.innerHTML = '<div class="empty-state">Nenhuma programação publicada para esta data.</div>'; return;
+  }
+  host.innerHTML = programs.map(p => scheduleCardHtml(p)).join('');
+}
+function scheduleCardHtml(p) {
+  const destinations = (p.DESTINOS || []).map(d => `<li><strong>${esc(d.local)}</strong>${d.detalhes?`<span class="destination-detail">${esc(d.detalhes)}</span>`:''}</li>`).join('');
+  const url = p.AUVO_URL && /^https:\/\//i.test(p.AUVO_URL) ? p.AUVO_URL : (state.initial && state.initial.auvoUrl || 'https://app.auvo.com.br');
+  return `<article class="team-card ${p.minhaEquipe?'mine':''}">
+    <div class="team-card-head"><div><div class="team-name">${esc(p.EQUIPE || 'Equipe')}</div><div class="team-meta"><span class="meta-pill">👥 ${esc(p.COLABORADORES || p.EQUIPE || 'Equipe')}</span><span class="meta-pill">🚙 ${esc(p.VEICULO || 'Veículo não informado')}</span></div></div>${p.minhaEquipe?'<span class="mine-badge">MINHA EQUIPE</span>':''}</div>
+    <ul class="destination-list">${destinations}</ul>
+    ${p.OBSERVACOES?`<div class="team-observation">📝 ${esc(p.OBSERVACOES)}</div>`:''}
+    <div class="team-actions"><button class="auvo-button" data-auvo="${esc(url)}">↗ Consultar tarefa no AUVO</button></div>
+  </article>`;
+}
+function renderNotices(items, host) {
+  if (!items || !items.length) { host.innerHTML='<div class="empty-state">Nenhum comunicado disponível.</div>'; return; }
+  host.innerHTML = items.map(n=>`<article class="notice-card"><div class="notice-icon">${noticeIcon(n.CATEGORIA)}</div><div class="notice-copy"><h3>${esc(n.TITULO)}</h3><p>${esc(n.TEXTO)}</p><div class="notice-meta">${esc(n.CATEGORIA || 'Comunicado')} · publicado em ${formatDate(n.DATA_INICIO)}</div></div><button class="notice-read" data-read="${esc(n.ID)}" aria-label="Confirmar leitura">✓</button></article>`).join('');
+}
+function noticeIcon(category) {
+  const c=norm(category);
+  if(c.includes('trein'))return '🎓'; if(c.includes('proced'))return '🧰'; if(c.includes('reun'))return '👥'; if(c.includes('inform'))return 'ℹ️'; return '📢';
+}
+function renderCampaignPage(items) {
+  const host=$('#campaignsList');
+  if(!items || !items.length){host.innerHTML='<div class="empty-state">Nenhuma campanha ativa neste momento.</div>';return;}
+  host.innerHTML=items.map(c=>`<article class="campaign-card">${c.IMAGEM_URL&&/^https:\/\//i.test(c.IMAGEM_URL)?`<img class="campaign-image" src="${esc(c.IMAGEM_URL)}" alt="${esc(c.TITULO)}" loading="lazy">`:'<div class="campaign-image"></div>'}<div class="campaign-body"><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO)}</p><div class="campaign-period">Válida de ${formatDate(c.DATA_INICIO)} até ${formatDate(c.DATA_FIM)}</div>${c.LINK_URL&&/^https:\/\//i.test(c.LINK_URL)?`<p><a href="${esc(c.LINK_URL)}" target="_blank" rel="noopener">Saiba mais ↗</a></p>`:''}</div></article>`).join('');
+}
+function renderBirthdays(items, host, compact) {
+  if (!items || !items.length) { host.innerHTML='<div class="empty-state">Não há aniversariantes cadastrados para este mês.</div>'; return; }
+  if (compact) {
+    host.innerHTML=items.map(b=>`<div class="birthday-chip"><span class="birthday-date">${String(b.dia).padStart(2,'0')}</span><div><strong>${esc(b.nome)}</strong><small>${esc(b.equipe || 'Grupo 360')}</small></div></div>`).join('');
+  } else {
+    host.innerHTML=items.map(b=>`<div class="birthday-card"><span class="birthday-date">${String(b.dia).padStart(2,'0')}</span><div><strong>${esc(b.nome)}</strong><small>${esc(b.equipe || 'Grupo 360')}</small></div>${b.hoje?'<span class="birthday-today">É HOJE! 🎉</span>':''}</div>`).join('');
+  }
+}
+function renderMyBankHours(bank) {
+  const value=$('#myBankHoursValue'), status=$('#myBankHoursStatus'), updated=$('#myBankHoursUpdated');
+  if(!bank||!bank.encontrado) {
+    value.textContent='—'; value.className='';
+    status.textContent='Seu saldo ainda não foi atualizado pela administração.';
+    updated.textContent='Fonte: Velti · Aguardando relatório atualizado.';
+    return;
+  }
+  const minutes=Number(bank.saldoMinutos)||0;
+  value.textContent=bank.saldoFormatado||'00:00';
+  value.className=minutes>0?'positive':minutes<0?'negative':'zero';
+  status.textContent=minutes>0?'Você tem horas positivas acumuladas.':minutes<0?'Você tem horas a compensar.':'Seu banco de horas está zerado.';
+  updated.textContent=`Saldo do Velti com referência em ${formatDate(bank.dataReferencia)}${bank.atualizadoEm?' · atualizado no app em '+bank.atualizadoEm:''}.`;
+}
+
+function renderProfile() {
+  const u=state.user; if(!u)return;
+  $('#profileCard').innerHTML=`<div class="profile-head"><div class="profile-avatar">${esc(currentUserInitials(u.nome))}</div><div><h2>${esc(u.nome)}</h2><p>${esc(u.funcao||'Colaborador')} · ${esc(u.perfil==='ADMIN'?'Administração':'Grupo 360')}</p></div></div><div class="profile-grid"><div class="profile-field"><small>Código</small><strong>${esc(u.codigo)}</strong></div><div class="profile-field"><small>Empresa</small><strong>${esc(u.empresa||'Não informada')}</strong></div><div class="profile-field"><small>Equipe</small><strong>${esc(u.equipe||'Não vinculada')}</strong></div><div class="profile-field"><small>Data de admissão</small><strong>${formatDate(u.dataAdmissao)}</strong></div><div class="profile-field"><small>E-mail</small><strong>${esc(u.email||'Não informado')}</strong></div><div class="profile-field"><small>Data de nascimento</small><strong>${formatDate(u.dataNascimento)}</strong></div></div>`;
+}
+
+async function loadSchedule(date) {
+  const host=$('#scheduleList');
+  host.innerHTML='<div class="loading-card">Carregando programação...</div>';
+  try {
+    const result=await apiGet('listarProgramacao',{token:state.token,data:date});
+    if(!result.sucesso)throw new Error(result.erro||'Não foi possível consultar a programação.');
+    let items=result.programacoes||[];
+    if(state.scheduleScope==='mine')items=items.filter(p=>p.minhaEquipe);
+    if(items.length)host.innerHTML=items.map(scheduleCardHtml).join('');
+    else host.innerHTML='<div class="empty-state">Nenhuma programação encontrada para esta data e filtro.</div>';
+  } catch(err) { host.innerHTML=`<div class="empty-state">${esc(err.message)}</div>`; }
+}
+async function markRead(type,id) {
+  if(!id||!state.token)return;
+  try { await apiPost({acao:'marcarLeitura',token:state.token,tipo,id}); } catch (_) {}
+}
+
+/************************ ADMINISTRAÇÃO ************************/
+async function loadAdminData() {
+  if(!state.user||state.user.perfil!=='ADMIN')return;
+  const date=$('#adminScheduleDate').value||todayISO();
+  try {
+    const data=await apiGet('dadosAdmin',{token:state.token,data:date});
+    if(!data.sucesso)throw new Error(data.erro||'Não foi possível carregar o painel.');
+    state.admin=data;
+    renderAdmin();
+  } catch(err) { showToast(err.message); }
+}
+function renderAdmin() {
+  const a=state.admin||{};
+  $('#teamOptions').innerHTML=(a.equipes||[]).map(x=>`<option value="${esc(x.NOME)}"></option>`).join('');
+  const peopleOptions=(a.usuarios||[]).filter(x=>x.perfil!=='ADMIN'&&x.ativo).map(x=>`<option value="${esc(x.codigo)}">${esc(x.nome)}</option>`).join('');
+  $('#communicationPerson').innerHTML='<option value="">Selecione</option>'+peopleOptions;
+  renderAdminSchedule(a.programacoes||[]);
+  renderAdminCampaigns(a.campanhas||[]);
+  renderAdminCommunications(a.comunicados||[]);
+  renderAdminPeople(a.usuarios||[]);
+  renderAdminFleet(a.equipes||[],a.veiculos||[]);
+  renderAdminReads(a.leiturasDetalhadas||[],a.campanhas||[],a.comunicados||[]);
+  renderAdminBankHours(a.bancoHoras||[],a.bancoHorasResumo||{});
+  const bankPeople=$('#bankPersonSelect');
+  if(bankPeople) bankPeople.innerHTML='<option value="">Selecione</option>'+(a.usuarios||[]).filter(x=>x.ativo).map(x=>`<option value="${esc(x.codigo)}">${esc(x.nome)}</option>`).join('');
+}
+
+function renderAdminSchedule(programs) {
+  const host=$('#adminCurrentSchedule');
+  if(!programs.length)host.innerHTML='<div class="empty-state">Nenhuma equipe publicada para esta data.</div>';
+  else host.innerHTML=programs.map(p=>`<div class="admin-record"><div><strong>${esc(p.EQUIPE)} · ${esc(p.VEICULO||'Sem veículo')}</strong><small>${esc(p.COLABORADORES)}<br>${(p.DESTINOS||[]).map(d=>esc(d.local)).join(' · ')}</small></div><div class="record-actions"><button data-edit-schedule="${esc(p.ID)}">Editar no formulário</button><button class="danger" data-delete-schedule="${esc(p.ID)}">Excluir</button></div></div>`).join('');
+  const editor=$('#scheduleEditor'); editor.innerHTML='';
+  if(programs.length) programs.forEach(p=>addScheduleEditorCard(p));
+  else addScheduleEditorCard();
+}
+function addScheduleEditorCard(data={}) {
+  const host=$('#scheduleEditor'), card=document.createElement('div');
+  card.className='schedule-edit-card';
+  const destinations=(data.DESTINOS||[]).map(d=>d.detalhes?`${d.local} | ${d.detalhes}`:d.local).join('\n');
+  card.dataset.scheduleId = data.ID || '';
+  card.innerHTML=`<div class="schedule-edit-head"><strong>Equipe / programação</strong><button type="button" class="remove-team">Remover</button></div>
+    <input type="hidden" data-field="id" value="${esc(data.ID||'')}">
+    <div class="schedule-edit-grid">
+      <label>Equipe / grupo<input data-field="equipe" list="teamOptions" value="${esc(data.EQUIPE||'')}" placeholder="Ex.: Betinho / Dudu" required></label>
+      <label>Veículo<input data-field="veiculo" list="vehicleOptions" value="${esc(data.VEICULO||'')}" placeholder="Ex.: Strada LRG"></label>
+      <label class="wide">Colaboradores<input data-field="colaboradores" value="${esc(data.COLABORADORES||'')}" placeholder="Nomes separados por /"></label>
+      <label class="wide">Destinos (um por linha; use | para observação)<textarea data-field="destinos" placeholder="Cond. Praia do Flamengo\nCond. Formidable | vistoria" required>${esc(destinations)}</textarea></label>
+      <label class="wide">Observações gerais<textarea data-field="observacoes" placeholder="Orientações para a equipe">${esc(data.OBSERVACOES||'')}</textarea></label>
+      <label class="wide">Link específico do AUVO (opcional)<input data-field="auvoUrl" type="url" value="${esc(data.AUVO_URL||'')}" placeholder="https://app.auvo.com.br"></label>
+    </div>`;
+  card.querySelector('.remove-team').addEventListener('click',()=>{card.remove(); if(!host.children.length)addScheduleEditorCard();});
+  host.appendChild(card);
+  return card;
+}
+function parseDestinations(text) {
+  return String(text||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
+    const parts=line.split('|'); return {local:parts[0].trim(),detalhes:parts.slice(1).join('|').trim()};
+  }).filter(d=>d.local);
+}
+function collectScheduleEditor() {
+  return $$('.schedule-edit-card').map(card=>{
+    const read=field=>card.querySelector(`[data-field="${field}"]`)?.value.trim()||'';
+    return {id:read('id'),equipe:read('equipe'),veiculo:read('veiculo'),colaboradores:read('colaboradores'),destinos:parseDestinations(read('destinos')),observacoes:read('observacoes'),auvoUrl:read('auvoUrl')};
+  }).filter(x=>x.equipe);
+}
+function parseWhatsAppSchedule(text) {
+  const lines = String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const result = [];
+  let pendingTeam = '';
+  let current = null;
+  const flush = () => {
+    if (current && current.destinos.length) result.push(current);
+    current = null;
+  };
+  for (const raw of lines) {
+    const cleaned = raw.replace(/^\*+|\*+$/g, '').replace(/^_+|_+$/g, '').trim();
+    if (!cleaned) continue;
+    if (/^(atividades|programa[cç][aã]o|bom dia|boa tarde|boa noite)\b/i.test(cleaned)) continue;
+    const bullet = cleaned.match(/^(?:[-–—•▪]\s*)(.+)$/);
+    if (bullet) {
+      if (!current && pendingTeam) {
+        current = {equipe:pendingTeam, veiculo:'', colaboradores:pendingTeam, destinos:[], observacoes:'', auvoUrl:''};
+        pendingTeam = '';
+      }
+      if (!current) continue;
+      const destinationText = bullet[1].trim();
+      const split = destinationText.match(/^(.+?)\s+-\s+(.+)$/);
+      const suffixLooksLikeNote = split && /^(?:\d|vistoria|vistorias|melhoria|melhorias|atendimento|atendimentos|manutenc[aã]o|instala[cç][aã]o|reparo|devolu[cç][aã]o|retorno|revis[aã]o|or[cç]amento|visita)\b/i.test(split[2].trim());
+      current.destinos.push(suffixLooksLikeNote
+        ? {local:split[1].trim(), detalhes:split[2].trim()}
+        : {local:destinationText, detalhes:''});
+      continue;
+    }
+    // O formato atual usa a primeira linha em negrito para a equipe e,
+    // quando existir uma segunda linha em negrito, ela representa o veículo.
+    const isBold = /^\*+.+\*+$/.test(raw) || /^_.+_$/.test(raw);
+    if (isBold) {
+      const heading = cleaned;
+      if (current && current.destinos.length) flush();
+      if (!pendingTeam) {
+        pendingTeam = heading;
+      } else if (!current) {
+        current = {equipe:pendingTeam, veiculo:heading, colaboradores:pendingTeam, destinos:[], observacoes:'', auvoUrl:''};
+        pendingTeam = '';
+      }
+    }
+  }
+  flush();
+  return result;
+}
+
+function parseDateFromWhatsApp(text) {
+  const match = String(text || '').match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if (!match) return '';
+  const nowYear = Number(todayISO().slice(0,4));
+  let year = match[3] ? Number(match[3]) : nowYear;
+  if (year < 100) year += 2000;
+  const day = Number(match[1]), month = Number(match[2]);
+  const date = new Date(year, month-1, day, 12);
+  if (date.getFullYear() !== year || date.getMonth() !== month-1 || date.getDate() !== day) return '';
+  return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+
+function importWhatsAppSchedule() {
+  const text = $('#whatsappScheduleText').value.trim();
+  if (!text) { showToast('Cole primeiro a mensagem da programação.'); return; }
+  const parsed = parseWhatsAppSchedule(text);
+  if (!parsed.length) {
+    showToast('Não consegui identificar as equipes. Use o padrão: *Nome da equipe*, veículo em negrito (opcional) e destinos com hífen.');
+    return;
+  }
+  if ($$('.schedule-edit-card').length && !confirm('Substituir o formulário atual pelos dados identificados na mensagem?')) return;
+  const dateFromMessage = parseDateFromWhatsApp(text);
+  if (dateFromMessage) $('#adminScheduleDate').value = dateFromMessage;
+  $('#scheduleEditor').innerHTML = '';
+  parsed.forEach(item => addScheduleEditorCard(item));
+  showToast(`${parsed.length} equipe(s) identificada(s). Confira os veículos e destinos antes de publicar.`);
+}
+
+async function publishSchedule() {
+  const date=$('#adminScheduleDate').value,items=collectScheduleEditor();
+  if(!date){showToast('Selecione a data da programação.');return;}
+  if(!items.length){showToast('Adicione pelo menos uma equipe.');return;}
+  const invalid=items.find(x=>!x.destinos.length);
+  if(invalid){showToast(`Inclua pelo menos um destino para ${invalid.equipe}.`);return;}
+  try {
+    const result=await apiPost({acao:'salvarProgramacoesLote',token:state.token,data:date,itens:items});
+    if(!result.sucesso)throw new Error(result.erro||'Falha ao publicar.');
+    showToast(result.mensagem||'Programação publicada.'); await loadAdminData();
+  } catch(err){showToast(err.message);}
+}
+function renderAdminCampaigns(items) {
+  const host=$('#adminCampaignList');
+  host.innerHTML=items.length?items.map(c=>`<div class="admin-record"><div><strong>${esc(c.TITULO)}</strong><small>${formatDate(c.DATA_INICIO)} até ${formatDate(c.DATA_FIM)} · Ordem ${c.ORDEM} · ${c.ATIVO==='SIM'?'Ativa':'Inativa'}</small></div><div class="record-actions"><button data-edit-campaign="${esc(c.ID)}">Editar</button><button class="danger" data-delete-campaign="${esc(c.ID)}">Excluir</button></div></div>`).join(''):'<div class="empty-state">Nenhuma campanha cadastrada.</div>';
+}
+function renderAdminCommunications(items) {
+  const host=$('#adminCommunicationList');
+  host.innerHTML=items.length?items.map(c=>`<div class="admin-record"><div><strong>${esc(c.TITULO)}</strong><small>${esc(c.CATEGORIA)} · ${esc(c.PUBLICO)} · ${formatDate(c.DATA_INICIO)} a ${formatDate(c.DATA_FIM)}</small></div><div class="record-actions"><button data-edit-communication="${esc(c.ID)}">Editar</button><button class="danger" data-delete-communication="${esc(c.ID)}">Excluir</button></div></div>`).join(''):'<div class="empty-state">Nenhum comunicado cadastrado.</div>';
+}
+function renderAdminPeople(items) {
+  const host=$('#adminPeopleList');
+  host.innerHTML=items.length?items.map(p=>`<div class="admin-record"><div><strong>${esc(p.nome)}</strong><small>${esc(p.empresa||'Empresa não informada')} · ${esc(p.codigo)} · ${esc(p.funcao||'Função não informada')} · ${esc(p.perfil)} · ${esc(p.dataAdmissao?formatDate(p.dataAdmissao):'Admissão não informada')} · ${p.ativo?'Ativo':'Inativo'}</small></div><div class="record-actions"><button data-edit-person="${esc(p.id)}">Editar</button><button class="${p.ativo?'danger':''}" data-toggle-person="${esc(p.id)}" data-active="${p.ativo?'SIM':'NAO'}">${p.ativo?'Desativar':'Ativar'}</button></div></div>`).join(''):'<div class="empty-state">Nenhum colaborador cadastrado.</div>';
+}
+
+function renderAdminBankHours(items, summary) {
+  $('#bankPositiveTotal').textContent=summary.horasPositivas||'+00:00';
+  $('#bankDebtTotal').textContent=summary.horasDevidas||'00:00';
+  $('#bankUpdatedCount').textContent=String(summary.colaboradoresComSaldo||0);
+  $('#bankMissingCount').textContent=`${summary.semAtualizacao||0} sem saldo atualizado`;
+  const host=$('#adminBankHourList');
+  if(!items.length) { host.innerHTML='<div class="empty-state">Ainda não há saldos importados do Velti.</div>'; return; }
+  host.innerHTML=items.map(x=>{
+    const mins=Number(x.SALDO_MINUTOS)||0;
+    const cls=mins>0?'positive':mins<0?'negative':'zero';
+    const label=mins>0?'POSITIVO':mins<0?'HORAS DEVIDAS':'ZERADO';
+    return `<div class="admin-record bank-hour-record"><div><strong>${esc(x.NOME)}</strong><small>Código ${esc(x.CODIGO_COLABORADOR)} · Referência ${formatDate(x.DATA_REFERENCIA)} · Atualizado ${esc(x.ATUALIZADO_EM||'—')}</small><span class="bank-hour-chip ${cls}">${esc(x.SALDO_FORMATADO)} · ${label}</span></div><div class="record-actions"><button data-edit-bank-hour="${esc(x.CODIGO_COLABORADOR)}">Editar</button><button class="danger" data-delete-bank-hour="${esc(x.CODIGO_COLABORADOR)}">Excluir</button></div></div>`;
+  }).join('');
+}
+
+function parseBankHoursBulk(text) {
+  const people=(state.admin&&state.admin.usuarios)||[];
+  const lines=String(text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const out=[];
+  lines.forEach(line=>{
+    const delimiter=line.includes('\t')?'\t':line.includes(';')?';':line.includes('|')?'|':',';
+    const cols=line.split(delimiter).map(x=>x.trim().replace(/^"|"$/g,''));
+    if(!cols.length) return;
+    if(cols.some(c=>/^(nome|funcionario|funcionário|colaborador|codigo|código|matricula|matrícula)$/i.test(c))) return;
+    const timeIndexes=[];
+    cols.forEach((c,i)=>{if(/^[+-]?\d{1,4}:\d{2}$/.test(c))timeIndexes.push(i);});
+    if(!timeIndexes.length) return;
+    const saldo=cols[timeIndexes[timeIndexes.length-1]]; // Último campo de hora = Saldo Atual no relatório sintético Velti.
+    const candidates=cols.filter((c,i)=>c && !timeIndexes.includes(i));
+    let identificador='';
+    for(const c of candidates){
+      const matched=people.find(p=>norm(p.codigo)===norm(c)||norm(p.nome)===norm(c));
+      if(matched){identificador=matched.codigo;break;}
+    }
+    if(!identificador) identificador=candidates[0]||'';
+    if(identificador) out.push({identificador,saldo});
+  });
+  return out;
+}
+
+function renderAdminReads(reads,campaigns,communications) {
+  const host=$('#adminReadList');
+  const titles=new Map();
+  campaigns.forEach(x=>titles.set(String(x.ID),x.TITULO));
+  communications.forEach(x=>titles.set(String(x.ID),x.TITULO));
+  if(!reads.length){host.innerHTML='<div class="empty-state">Ainda não há confirmações de leitura.</div>';return;}
+  host.innerHTML=reads.map(r=>{
+    const label=r.TIPO==='CAMPANHA'?'Campanha':'Comunicado';
+    const title=titles.get(String(r.CONTEUDO_ID))||r.CONTEUDO_ID;
+    return `<div class="admin-record"><div><strong>${esc(r.USUARIO_NOME||'Colaborador')}</strong><small>${label}: ${esc(title)}<br>Confirmado em ${esc(r.DATA_HORA||'')}</small></div></div>`;
+  }).join('');
+}
+
+function renderAdminFleet(teams,vehicles) {
+  const host=$('#adminFleetList');
+  const t=teams.map(x=>`<div class="admin-record"><div><strong>👥 ${esc(x.NOME)}</strong><small>${esc(x.COLABORADORES||'Integrantes não informados')}</small></div></div>`).join('');
+  const v=vehicles.map(x=>`<div class="admin-record"><div><strong>🚙 ${esc(x.NOME)}</strong><small>${esc(x.PLACA||'Placa não informada')} · ${esc(x.DESCRICAO||'')}</small></div></div>`).join('');
+  host.innerHTML=(t+v)||'<div class="empty-state">Cadastre as equipes e os veículos da empresa.</div>';
+  let list=document.getElementById('vehicleOptions');
+  if(!list){list=document.createElement('datalist');list.id='vehicleOptions';document.body.appendChild(list);}
+  list.innerHTML=vehicles.map(x=>`<option value="${esc(x.NOME)}"></option>`).join('');
+}
+function formData(form) { return Object.fromEntries(new FormData(form).entries()); }
+function resetForm(form, dateFields=[]) { form.reset(); const id=form.querySelector('[name="id"]'); if(id)id.value=''; dateFields.forEach(n=>{const x=form.querySelector(`[name="${n}"]`);if(x)x.value=todayISO();}); }
+async function submitAdminForm(action,item,after) {
+  try { const result=await apiPost({acao:action,token:state.token,item}); if(!result.sucesso)throw new Error(result.erro||'Não foi possível salvar.'); showToast(result.mensagem||'Salvo com sucesso.'); if(after)after(); await loadAdminData(); }
+  catch(err){showToast(err.message);}
+}
+function setAdminTab(name) {
+  $$('.admin-tabs button').forEach(b=>b.classList.toggle('selected',b.dataset.adminTab===name));
+  $$('.admin-panel').forEach(p=>p.classList.toggle('active',p.id===`admin-${name}`));
+}
+function fillForm(form, values) {
+  Object.keys(values).forEach(key=>{const field=form.querySelector(`[name="${key}"]`);if(field)field.value=values[key]==null?'':values[key];});
+}
+
+/************************ EVENTOS ************************/
+$('#loginForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  if(!apiConfigured()){showToast('Antes de entrar, configure a URL do Apps Script em app.js.');return;}
+  const data=formData(event.currentTarget),button=event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent='Entrando...';
+  try {
+    const result=await apiPost({acao:'login',codigo:data.codigo,senha:data.senha});
+    if(!result.sucesso)throw new Error(result.erro||'Não foi possível entrar.');
+    state.token=result.token;sessionStorage.setItem('colab360_token',state.token);
+    await loadInitial();
+  } catch(err){showToast(err.message);}
+  finally{button.disabled=false;button.textContent='Entrar no aplicativo';}
+});
+$('#logoutButton').addEventListener('click',async()=>{
+  try{if(state.token)await apiPost({acao:'logout',token:state.token});}catch(_){}
+  sessionStorage.removeItem('colab360_token');state.token='';state.user=null;state.initial=null;setLoggedIn(false);
+});
+$('#refreshButton').addEventListener('click',refreshAll);
+$('#menuButton').addEventListener('click',()=>{goPage('home');showToast('Use os atalhos da tela inicial ou a barra inferior para navegar.');});
+$$('[data-go]').forEach(button=>button.addEventListener('click',()=>goPage(button.dataset.go)));
+$$('.bottom-nav [data-page]').forEach(button=>button.addEventListener('click',()=>goPage(button.dataset.page)));
+$('#scheduleDate').value=todayISO();
+$('#scheduleDate').addEventListener('change',()=>loadSchedule($('#scheduleDate').value));
+$$('[data-scope]').forEach(button=>button.addEventListener('click',()=>{
+  state.scheduleScope=button.dataset.scope;
+  $$('[data-scope]').forEach(b=>b.classList.toggle('selected',b===button));
+  loadSchedule($('#scheduleDate').value||todayISO());
+}));
+
+document.addEventListener('click',event=>{
+  const auvo=event.target.closest('[data-auvo]');
+  if(auvo){const url=auvo.dataset.auvo;if(/^https:\/\//i.test(url))window.open(url,'_blank','noopener');return;}
+  const read=event.target.closest('[data-read]');
+  if(read){markRead('COMUNICADO',read.dataset.read);read.textContent='✓ Lido';read.disabled=true;return;}
+});
+
+$('#adminScheduleDate').value=todayISO();
+$('#adminScheduleDate').addEventListener('change',loadAdminData);
+$('#addTeamSchedule').addEventListener('click',()=>addScheduleEditorCard());
+$('#publishSchedule').addEventListener('click',publishSchedule);
+$('#parseWhatsAppButton').addEventListener('click',importWhatsAppSchedule);
+$('#adminTabs').addEventListener('click',event=>{const b=event.target.closest('[data-admin-tab]');if(b)setAdminTab(b.dataset.adminTab);});
+$('#communicationAudience').addEventListener('change',event=>{
+  $('#communicationTeamField').classList.toggle('hidden',event.target.value!=='EQUIPE');
+  $('#communicationPersonField').classList.toggle('hidden',event.target.value!=='INDIVIDUAL');
+});
+
+$('#campaignForm').addEventListener('submit',event=>{
+  event.preventDefault();const form=event.currentTarget;submitAdminForm('salvarCampanha',formData(form),()=>resetForm(form,['dataInicio','dataFim']));
+});
+$('#communicationForm').addEventListener('submit',event=>{
+  event.preventDefault();const form=event.currentTarget;submitAdminForm('salvarComunicado',formData(form),()=>{resetForm(form,['dataInicio','dataFim']);$('#communicationTeamField').classList.add('hidden');$('#communicationPersonField').classList.add('hidden');});
+});
+$('#personForm').addEventListener('submit',event=>{
+  event.preventDefault();const form=event.currentTarget;submitAdminForm('salvarColaborador',formData(form),()=>resetForm(form));
+});
+$('#teamForm').addEventListener('submit',event=>{
+  event.preventDefault();const form=event.currentTarget;submitAdminForm('salvarEquipe',formData(form),()=>resetForm(form));
+});
+$('#vehicleForm').addEventListener('submit',event=>{
+  event.preventDefault();const form=event.currentTarget;submitAdminForm('salvarVeiculo',formData(form),()=>resetForm(form));
+});
+$('#bankHourForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget, item=formData(form);
+  try {
+    const result=await apiPost({acao:'salvarBancoHoras',token:state.token,item});
+    if(!result.sucesso) throw new Error(result.erro||'Não foi possível salvar o saldo.');
+    showToast(result.mensagem||'Saldo atualizado.');
+    form.reset(); $('#bankReferenceDate').value=todayISO();
+    await loadAdminData(); await refreshAll();
+  } catch(err) { showToast(err.message); }
+});
+$('#importBankHoursButton').addEventListener('click',async()=>{
+  const raw=$('#bankImportText').value.trim(),ref=$('#bankImportReferenceDate').value||todayISO();
+  if(!raw){showToast('Cole as linhas do relatório Velti.');return;}
+  const items=parseBankHoursBulk(raw);
+  if(!items.length){showToast('Não encontrei linhas com colaborador e saldo no formato HH:MM.');return;}
+  if(!confirm(`Importar ${items.length} saldo(s) identificados? A importação substituirá os saldos anteriores desses colaboradores.`))return;
+  try{
+    const result=await apiPost({acao:'importarBancoHorasLote',token:state.token,itens:items,dataReferencia:ref});
+    if(!result.sucesso)throw new Error(result.erro||'Falha ao importar.');
+    $('#bankImportText').value='';showToast(result.mensagem||'Saldos importados.');await loadAdminData();await refreshAll();
+  }catch(err){showToast(err.message,6000);}
+});
+$('#bankReferenceDate').value=todayISO();
+$('#bankImportReferenceDate').value=todayISO();
+$('#adminBankHourList').addEventListener('click',async event=>{
+  const edit=event.target.closest('[data-edit-bank-hour]');
+  if(edit){
+    const x=(state.admin.bancoHoras||[]).find(r=>r.CODIGO_COLABORADOR===edit.dataset.editBankHour);
+    if(x){$('#bankPersonSelect').value=x.CODIGO_COLABORADOR;$('#bankHourForm [name="saldo"]').value=x.SALDO_FORMATADO;$('#bankReferenceDate').value=x.DATA_REFERENCIA||todayISO();$('#bankHourForm [name="observacoes"]').value=x.OBSERVACOES||'';setAdminTab('bankhours');$('#bankHourForm').scrollIntoView({behavior:'smooth'});}
+    return;
+  }
+  const del=event.target.closest('[data-delete-bank-hour]');
+  if(del&&confirm('Excluir o saldo deste colaborador?')){
+    try{const r=await apiPost({acao:'excluirBancoHoras',token:state.token,codigo:del.dataset.deleteBankHour});if(!r.sucesso)throw new Error(r.erro||'Falha ao excluir.');showToast(r.mensagem||'Saldo excluído.');await loadAdminData();await refreshAll();}catch(err){showToast(err.message);}
+  }
+});
+$('#personForm [name="dataNascimento"]');
+$('#changePasswordForm').addEventListener('submit',async event=>{
+  event.preventDefault();const d=formData(event.currentTarget);
+  try{const r=await apiPost({acao:'atualizarSenha',token:state.token,senhaAtual:d.senhaAtual,novaSenha:d.novaSenha});if(!r.sucesso)throw new Error(r.erro||'Falha ao alterar senha.');showToast(r.mensagem||'Senha atualizada.');event.currentTarget.reset();}catch(err){showToast(err.message);}
+});
+
+$('#adminCurrentSchedule').addEventListener('click',async event=>{
+  const edit=event.target.closest('[data-edit-schedule]');
+  if(edit){const id=edit.dataset.editSchedule,p=(state.admin.programacoes||[]).find(x=>x.ID===id);if(p){const card=$(`#scheduleEditor [data-schedule-id=\"${CSS.escape(p.ID)}\"]`);if(card)card.scrollIntoView({behavior:'smooth',block:'center'});}return;}
+  const del=event.target.closest('[data-delete-schedule]');
+  if(del&&confirm('Excluir esta programação?')){try{const r=await apiPost({acao:'excluirProgramacao',token:state.token,id:del.dataset.deleteSchedule});if(!r.sucesso)throw new Error(r.erro||'Falha ao excluir.');showToast('Programação excluída.');loadAdminData();}catch(err){showToast(err.message);}}
+});
+$('#adminCampaignList').addEventListener('click',async event=>{
+  const edit=event.target.closest('[data-edit-campaign]');
+  if(edit){const c=state.admin.campanhas.find(x=>x.ID===edit.dataset.editCampaign);if(c){fillForm($('#campaignForm'),{id:c.ID,titulo:c.TITULO,texto:c.TEXTO,imagemUrl:c.IMAGEM_URL,linkUrl:c.LINK_URL,dataInicio:c.DATA_INICIO,dataFim:c.DATA_FIM,ordem:c.ORDEM});setAdminTab('campaigns');$('#campaignForm').scrollIntoView({behavior:'smooth'});}return;}
+  const del=event.target.closest('[data-delete-campaign]');if(del&&confirm('Excluir esta campanha?')){try{const r=await apiPost({acao:'excluirCampanha',token:state.token,id:del.dataset.deleteCampaign});if(!r.sucesso)throw new Error(r.erro||'Falha ao excluir.');showToast('Campanha excluída.');loadAdminData();}catch(err){showToast(err.message);}}
+});
+$('#adminCommunicationList').addEventListener('click',async event=>{
+  const edit=event.target.closest('[data-edit-communication]');
+  if(edit){const c=state.admin.comunicados.find(x=>x.ID===edit.dataset.editCommunication);if(c){fillForm($('#communicationForm'),{id:c.ID,titulo:c.TITULO,texto:c.TEXTO,categoria:c.CATEGORIA,dataInicio:c.DATA_INICIO,dataFim:c.DATA_FIM,publico:c.PUBLICO,equipe:c.EQUIPE,destinatarioCodigo:c.DESTINATARIO_CODIGO});$('#communicationAudience').dispatchEvent(new Event('change'));setAdminTab('communications');$('#communicationForm').scrollIntoView({behavior:'smooth'});}return;}
+  const del=event.target.closest('[data-delete-communication]');if(del&&confirm('Excluir este comunicado?')){try{const r=await apiPost({acao:'excluirComunicado',token:state.token,id:del.dataset.deleteCommunication});if(!r.sucesso)throw new Error(r.erro||'Falha ao excluir.');showToast('Comunicado excluído.');loadAdminData();}catch(err){showToast(err.message);}}
+});
+$('#adminPeopleList').addEventListener('click',async event=>{
+  const edit=event.target.closest('[data-edit-person]');
+  if(edit){const p=state.admin.usuarios.find(x=>x.id===edit.dataset.editPerson);if(p){fillForm($('#personForm'),{id:p.id,codigo:p.codigo,nome:p.nome,empresa:p.empresa,cpf:p.cpf,dataAdmissao:p.dataAdmissao,equipe:p.equipe,funcao:p.funcao,dataNascimento:p.dataNascimento,email:p.email,perfil:p.perfil,ativo:p.ativo?'SIM':'NAO'});setAdminTab('people');$('#personForm').scrollIntoView({behavior:'smooth'});}return;}
+  const toggle=event.target.closest('[data-toggle-person]');if(toggle){const next=toggle.dataset.active==='SIM'?'NAO':'SIM';if(confirm(`${next==='SIM'?'Ativar':'Desativar'} este colaborador?`)){try{const r=await apiPost({acao:'alterarStatusColaborador',token:state.token,id:toggle.dataset.togglePerson,ativo:next});if(!r.sucesso)throw new Error(r.erro||'Falha ao atualizar status.');showToast(r.mensagem||'Status atualizado.');loadAdminData();}catch(err){showToast(err.message);}}}
+});
+
+// Datas padrão para os formulários de publicação.
+resetForm($('#campaignForm'),['dataInicio','dataFim']);
+resetForm($('#communicationForm'),['dataInicio','dataFim']);
+
+// Recupera uma sessão ainda válida ao reabrir o PWA.
+if (state.token) loadInitial(); else setLoggedIn(false);
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
