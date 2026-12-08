@@ -1,10 +1,10 @@
-APP DO COLABORADOR 360 — FRONTEND v1.7.5
+APP DO COLABORADOR 360 — FRONTEND v1.7.6
 
 Atualização visual:
 - Logo horizontal maior, com fundo transparente e integrado ao azul do cabeçalho.
 - Ícones inferiores redesenhados em SVG: Início, Programação, Avisos, Perfil e Admin.
 - Ícones de atalhos, banco de horas, campanhas e comunicados padronizados.
-- Cache do Service Worker atualizado para v1.7.5.
+- Cache do Service Worker atualizado para v1.7.6.
 
 INSTALAÇÃO
 1. Extraia este ZIP.
@@ -13,3 +13,6 @@ INSTALAÇÃO
 4. Feche e reabra o app instalado. Se continuar mostrando o visual antigo, feche o app completamente e limpe os dados/cache do app ou remova e instale novamente pelo GitHub Pages.
 
 Não é necessário alterar o Apps Script nem a planilha.
+
+- Cabeçalho compactado, com logotipo em fundo transparente integrado ao azul institucional.
+- Ícones da navegação, atalhos e avisos convertidos para emojis coloridos (padrão do sistema).

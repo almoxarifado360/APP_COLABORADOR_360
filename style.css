@@ -113,3 +113,17 @@
 .notice-icon{font-size:0}
 .notice-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:360px){.topbar{height:82px;padding:0 10px}.topbar-logo{width:128px;max-width:calc(100% - 112px);max-height:68px}.icon-button{flex-basis:36px;width:36px;height:36px}.bottom-nav button{min-width:48px;padding:4px 5px}.bottom-nav button small{font-size:9px}}
+
+
+/* v1.7.6 — cabeçalho compacto integrado ao azul e emojis coloridos */
+.topbar{height:90px;background:#123f7b}
+.topbar-logo{width:clamp(148px,38vw,185px);height:78px;max-height:78px;max-width:calc(100% - 120px);object-fit:contain;filter:none}
+.icon-button.header-emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:22px;line-height:1}
+.bottom-nav button .nav-icon{width:27px;height:27px;display:grid;place-items:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:22px;line-height:1}
+.bottom-nav button small{font-size:10px;letter-spacing:.05px}
+.quick-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-bottom:7px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:27px;line-height:1;color:inherit}
+.campaign-empty-icon{width:42px;height:42px;display:grid;place-items:center;margin-bottom:5px;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:36px;line-height:1;color:inherit}
+.bank-clock-icon{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:27px;line-height:1;color:inherit}
+.notice-icon{width:42px;height:42px;display:grid;place-items:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:25px;line-height:1}
+@media(max-width:420px){.topbar-logo{width:clamp(146px,40vw,174px);height:72px;max-height:72px;max-width:calc(100% - 112px)}.bottom-nav button .nav-icon{font-size:21px}.quick-icon{font-size:26px}}
+@media(max-width:360px){.topbar{height:82px;padding:0 10px}.topbar-logo{width:146px;max-width:calc(100% - 112px);height:66px}.icon-button{flex-basis:36px;width:36px;height:36px}.bottom-nav button{min-width:48px;padding:4px 5px}.bottom-nav button small{font-size:9px}}

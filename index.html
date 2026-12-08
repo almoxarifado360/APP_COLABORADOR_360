@@ -30,7 +30,7 @@
       <div class="splash-progress" aria-hidden="true"><span></span></div>
       <div class="splash-loading-label">Preparando seu ambiente...</div>
       <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
-      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.5</div>
+      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.6</div>
     </div>
   </section>
 
@@ -75,11 +75,11 @@
 
   <div id="appView" class="app-shell hidden">
     <header class="topbar">
-      <button class="icon-button" id="menuButton" aria-label="Abrir menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button class="icon-button header-emoji" id="menuButton" aria-label="Abrir menu">☰</button>
       <img src="logo-360.png" alt="Grupo 360" class="topbar-logo">
       <div class="topbar-actions">
-        <button class="icon-button" id="refreshButton" aria-label="Atualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 9A7.5 7.5 0 0 1 18 6.5L20 12M4 17v-5h5M19.2 15A7.5 7.5 0 0 1 6 17.5L4 12"/></svg></button>
-        <button class="icon-button" id="logoutButton" aria-label="Sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M14 16l5-4-5-4M19 12H9"/></svg></button>
+        <button class="icon-button header-emoji" id="refreshButton" aria-label="Atualizar">🔄</button>
+        <button class="icon-button header-emoji" id="logoutButton" aria-label="Sair">🚪</button>
       </div>
     </header>
 
@@ -95,7 +95,7 @@
         </div>
 
         <section class="bank-hours-personal" id="homeBankHoursSection" aria-label="Meu banco de horas">
-          <div class="bank-hours-personal-head"><div><span class="eyebrow">MEU SALDO</span><h2>Banco de horas</h2></div><span class="bank-clock-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span></div>
+          <div class="bank-hours-personal-head"><div><span class="eyebrow">MEU SALDO</span><h2>Banco de horas</h2></div><span class="bank-clock-icon" aria-hidden="true">🕒</span></div>
           <div class="bank-hours-personal-body">
             <strong id="myBankHoursValue">—</strong>
             <span id="myBankHoursStatus">Aguardando atualização da administração</span>
@@ -106,16 +106,16 @@
         <section class="campaign-section" aria-label="Campanhas em destaque">
           <div class="section-heading"><div><span class="eyebrow">FIQUE POR DENTRO</span><h2>Campanhas da 360</h2></div><button class="text-button" data-go="campaigns">Ver todas</button></div>
           <div id="campaignCarousel" class="campaign-carousel">
-            <div class="campaign-empty"><span class="campaign-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="M7 15l2 5M16 9a4 4 0 0 1 0 6M19 7a7 7 0 0 1 0 10"/></svg></span><strong>Campanhas e novidades</strong><small>As campanhas da empresa aparecerão aqui.</small></div>
+            <div class="campaign-empty"><span class="campaign-empty-icon" aria-hidden="true">📣</span><strong>Campanhas e novidades</strong><small>As campanhas da empresa aparecerão aqui.</small></div>
           </div>
           <div id="campaignDots" class="carousel-dots" aria-label="Navegação das campanhas"></div>
         </section>
 
         <section class="quick-grid" aria-label="Atalhos">
-          <button class="quick-card" data-go="schedule"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/></svg></span><strong>Programação do dia</strong><small>Equipes e destinos</small></button>
-          <button class="quick-card" data-go="communications"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="M7 15l2 5M16 9a4 4 0 0 1 0 6M19 7a7 7 0 0 1 0 10"/></svg></span><strong>Comunicados</strong><small>Avisos da empresa</small></button>
-          <button class="quick-card" data-go="campaigns"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="m14 10 7-7M17 3h4v4"/></svg></span><strong>Campanhas</strong><small>Ações e novidades</small></button>
-          <button class="quick-card" data-go="birthdays"><span class="quick-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16v8H4zM3 20h18M6 12V9h12v3M8 9V6M12 9V5M16 9V6"/><path d="M12 3v2"/></svg></span><strong>Aniversariantes</strong><small>Datas especiais</small></button>
+          <button class="quick-card" data-go="schedule"><span class="quick-icon" aria-hidden="true">📅</span><strong>Programação do dia</strong><small>Equipes e destinos</small></button>
+          <button class="quick-card" data-go="communications"><span class="quick-icon" aria-hidden="true">📢</span><strong>Comunicados</strong><small>Avisos da empresa</small></button>
+          <button class="quick-card" data-go="campaigns"><span class="quick-icon" aria-hidden="true">🎯</span><strong>Campanhas</strong><small>Ações e novidades</small></button>
+          <button class="quick-card" data-go="birthdays"><span class="quick-icon" aria-hidden="true">🎂</span><strong>Aniversariantes</strong><small>Datas especiais</small></button>
         </section>
 
         <section class="section-block">
@@ -319,11 +319,11 @@ COL002;-03:45"></textarea></label>
     </main>
 
     <nav class="bottom-nav" aria-label="Navegação principal">
-      <button class="active" data-page="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></span><small>Início</small></button>
-      <button data-page="schedule"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M8 17h7"/></svg></span><small>Programação</small></button>
-      <button data-page="communications"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h2l9 5V4l-9 5H5a2 2 0 0 0-2 2Z"/><path d="M7 15l2 5M16 9a4 4 0 0 1 0 6M19 7a7 7 0 0 1 0 10"/></svg></span><small>Avisos</small></button>
-      <button data-page="profile"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><small>Perfil</small></button>
-      <button id="adminNav" data-page="admin" class="hidden"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.9.1 1.7 1.7 0 0 0-.8 1.6v.2h-3.4v-.2a1.7 1.7 0 0 0-1.2-1.6 1.7 1.7 0 0 0-1.7.2l-.2.1-1.7-2.9.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H5.5v-3.4h.2a1.7 1.7 0 0 0 1.6-1.2 1.7 1.7 0 0 0-.2-1.7L7 7.6l2.9-1.7.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5v-.2h3.4v.2a1.7 1.7 0 0 0 1.2 1.6 1.7 1.7 0 0 0 1.7-.2l.2-.1 1.7 2.9-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.2v3.4h-.2a1.7 1.7 0 0 0-1.6 1.2Z"/></svg></span><small>Admin</small></button>
+      <button class="active" data-page="home"><span class="nav-icon" aria-hidden="true">🏠</span><small>Início</small></button>
+      <button data-page="schedule"><span class="nav-icon" aria-hidden="true">📅</span><small>Programação</small></button>
+      <button data-page="communications"><span class="nav-icon" aria-hidden="true">📢</span><small>Avisos</small></button>
+      <button data-page="profile"><span class="nav-icon" aria-hidden="true">👤</span><small>Perfil</small></button>
+      <button id="adminNav" data-page="admin" class="hidden"><span class="nav-icon" aria-hidden="true">⚙️</span><small>Admin</small></button>
     </nav>
   </div>
 
