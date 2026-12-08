@@ -89,7 +89,39 @@ window.addEventListener('message', event => {
 
 function setLoggedIn(visible) {
   $('#loginView').classList.toggle('hidden', visible);
+  $('#forcePasswordView').classList.add('hidden');
   $('#appView').classList.toggle('hidden', !visible);
+}
+function showForcePasswordView(user) {
+  $('#loginView').classList.add('hidden');
+  $('#appView').classList.add('hidden');
+  $('#forcePasswordView').classList.remove('hidden');
+  $('#forcePasswordGreeting').textContent = `Olá, ${(user && user.nome || 'colaborador').split(' ')[0]}. Para proteger seu acesso, crie sua senha pessoal antes de continuar.`;
+  $('#firstAccessPasswordForm').reset();
+}
+function showLoginView() {
+  $('#forcePasswordView').classList.add('hidden');
+  $('#appView').classList.add('hidden');
+  $('#loginView').classList.remove('hidden');
+}
+async function logoutCurrentUser() {
+  try { if(state.token) await apiPost({acao:'logout',token:state.token}); } catch(_) {}
+  sessionStorage.removeItem('colab360_token');
+  state.token=''; state.user=null; state.initial=null; state.admin=null;
+  showLoginView();
+}
+async function resumeSavedSession() {
+  try {
+    const check = await apiPost({acao:'verificarSessao',token:state.token});
+    if(!check || !check.sucesso) throw new Error(check && check.erro || 'Sessão inválida.');
+    state.user = check.usuario;
+    if(check.trocarSenha) showForcePasswordView(check.usuario);
+    else await loadInitial();
+  } catch(err) {
+    sessionStorage.removeItem('colab360_token'); state.token=''; state.user=null;
+    showLoginView();
+    if(err && err.message && !/sessão.*expirou/i.test(err.message)) showToast(err.message);
+  }
 }
 function currentUserInitials(name) {
   return String(name || '360').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
@@ -506,16 +538,31 @@ $('#loginForm').addEventListener('submit', async event => {
   const data=formData(event.currentTarget),button=event.currentTarget.querySelector('button[type="submit"]');
   button.disabled=true;button.textContent='Entrando...';
   try {
-    const result=await apiPost({acao:'login',codigo:data.codigo,senha:data.senha});
+    const result=await apiPost({acao:'login',nome:data.nome,senha:data.senha});
     if(!result.sucesso)throw new Error(result.erro||'Não foi possível entrar.');
-    state.token=result.token;sessionStorage.setItem('colab360_token',state.token);
-    await loadInitial();
+    state.token=result.token;state.user=result.usuario;sessionStorage.setItem('colab360_token',state.token);
+    if(result.trocarSenha) showForcePasswordView(result.usuario);
+    else await loadInitial();
   } catch(err){showToast(err.message);}
   finally{button.disabled=false;button.textContent='Entrar no aplicativo';}
 });
-$('#logoutButton').addEventListener('click',async()=>{
-  try{if(state.token)await apiPost({acao:'logout',token:state.token});}catch(_){}
-  sessionStorage.removeItem('colab360_token');state.token='';state.user=null;state.initial=null;setLoggedIn(false);
+$('#logoutButton').addEventListener('click',logoutCurrentUser);
+$('#forceLogoutButton').addEventListener('click',logoutCurrentUser);
+$('#firstAccessPasswordForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const data=formData(event.currentTarget);
+  if(String(data.novaSenha||'').length<8){showToast('A nova senha deve ter pelo menos 8 caracteres.');return;}
+  if(data.novaSenha!==data.confirmarSenha){showToast('As senhas não conferem. Digite novamente.');return;}
+  const button=event.currentTarget.querySelector('button[type="submit"]');
+  button.disabled=true;button.textContent='Salvando senha...';
+  try{
+    const result=await apiPost({acao:'finalizarPrimeiroAcesso',token:state.token,novaSenha:data.novaSenha});
+    if(!result || !result.sucesso)throw new Error(result && result.erro || 'Não foi possível salvar a nova senha.');
+    state.user=result.usuario||state.user;
+    showToast(result.mensagem||'Senha cadastrada.');
+    await loadInitial();
+  }catch(err){showToast(err.message,5000);}
+  finally{button.disabled=false;button.textContent='Salvar senha e continuar';}
 });
 $('#refreshButton').addEventListener('click',refreshAll);
 $('#menuButton').addEventListener('click',()=>{goPage('home');showToast('Use os atalhos da tela inicial ou a barra inferior para navegar.');});
@@ -640,8 +687,8 @@ function finishSplashAndStart() {
   splash.classList.add('splash-exit');
   setTimeout(() => {
     splash.classList.add('hidden');
-    if (state.token) loadInitial();
-    else setLoggedIn(false);
+    if (state.token) resumeSavedSession();
+    else showLoginView();
   }, 480);
 }
 setTimeout(finishSplashAndStart, 5200);

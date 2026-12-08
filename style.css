@@ -73,3 +73,15 @@
 .login-brand img{display:block;width:100%;height:auto;max-height:155px;object-fit:contain}
 @media(max-height:740px){.splash-screen{padding-top:20px;padding-bottom:max(18px,env(safe-area-inset-bottom))}.splash-content{gap:17px}.splash-emblem{width:min(52vw,205px)}.splash-welcome h1{font-size:30px}.splash-bottom{padding-top:14px}.splash-motto{margin-top:14px}}
 @media(min-width:700px){.splash-screen{background-position:center 57%}.splash-emblem{width:245px}.splash-content{gap:26px}}
+
+
+/* Login por nome + troca obrigatória de senha no primeiro acesso */
+.force-password-screen{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;overflow:auto;padding:24px 16px;background:linear-gradient(145deg,#08264f,#123f7b 58%,#087eb5);}
+.force-password-card{width:min(100%,460px);background:#fff;border-radius:24px;padding:28px 24px;box-shadow:0 18px 48px rgba(0,0,0,.24);}
+.force-password-icon{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;background:#e8f5ff;font-size:29px;margin-bottom:17px;}
+.force-password-card h1{color:#123f7b;font-size:25px;line-height:1.15;margin:7px 0 8px;}
+.force-password-card>p{color:#617387;font-size:13px;line-height:1.5;margin:0 0 15px;}
+.temporary-password-note{padding:12px 13px;border-radius:11px;background:#fff7df;border:1px solid #f0dfa5;color:#775d13;font-size:12px;line-height:1.45;margin:12px 0 17px;}
+.temporary-password-note strong{font-size:14px;letter-spacing:.7px;}
+.force-logout-button{display:block;width:100%;border:0;background:transparent;color:#617387;font-size:12px;font-weight:800;padding:13px 8px 0;}
+@media(max-width:420px){.force-password-card{padding:24px 19px;border-radius:20px}.force-password-card h1{font-size:23px}}

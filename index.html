@@ -31,7 +31,7 @@
       <div class="splash-progress" aria-hidden="true"><span></span></div>
       <div class="splash-loading-label">Preparando seu ambiente...</div>
       <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
-      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.6.1</div>
+      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.0</div>
     </div>
   </section>
 
@@ -43,14 +43,34 @@
       <div class="login-title">APP DO COLABORADOR</div>
       <p class="login-subtitle">Programação, comunicados e informações da 360 em um só lugar.</p>
       <form id="loginForm" class="stack">
-        <label for="loginCode">Código do colaborador</label>
-        <input id="loginCode" name="codigo" autocomplete="username" required placeholder="Digite seu código">
+        <label for="loginName">Nome do colaborador</label>
+        <input id="loginName" name="nome" autocomplete="username" required placeholder="Ex.: Fernando Thomaz">
         <label for="loginPassword">Senha</label>
         <input id="loginPassword" name="senha" type="password" autocomplete="current-password" required placeholder="Digite sua senha">
         <button class="btn btn-primary btn-large" type="submit">Entrar no aplicativo</button>
       </form>
+      <p class="login-help">Primeiro acesso: senha provisória <strong>123456</strong>. Você deverá criar uma nova senha.</p>
       <p class="login-help">Problemas para acessar? Procure a administração.</p>
       <div class="login-footer">GRUPO 360 MANUTENÇÃO · BOMBAS, MOTORES & AUTOMAÇÃO</div>
+    </div>
+  </section>
+
+  <section id="forcePasswordView" class="force-password-screen hidden">
+    <div class="force-password-card">
+      <div class="force-password-icon">🔐</div>
+      <div class="eyebrow">PRIMEIRO ACESSO</div>
+      <h1>Crie sua nova senha</h1>
+      <p id="forcePasswordGreeting">Bem-vindo à Grupo 360. Antes de continuar, escolha uma senha pessoal.</p>
+      <div class="temporary-password-note">Sua senha provisória é <strong>123456</strong>. Ela deixará de funcionar depois desta etapa.</div>
+      <form id="firstAccessPasswordForm" class="stack">
+        <label for="firstNewPassword">Nova senha</label>
+        <input id="firstNewPassword" name="novaSenha" type="password" minlength="8" autocomplete="new-password" required placeholder="Crie uma senha com 8 caracteres ou mais">
+        <label for="firstConfirmPassword">Confirme a nova senha</label>
+        <input id="firstConfirmPassword" name="confirmarSenha" type="password" minlength="8" autocomplete="new-password" required placeholder="Digite a nova senha novamente">
+        <p class="form-help">Use uma senha pessoal, que não seja compartilhada com outros colaboradores.</p>
+        <button class="btn btn-primary btn-large" type="submit">Salvar senha e continuar</button>
+      </form>
+      <button class="force-logout-button" type="button" id="forceLogoutButton">Sair e acessar outra conta</button>
     </div>
   </section>
 
@@ -232,7 +252,7 @@
               <div class="form-grid"><label>Data de admissão<input name="dataAdmissao" type="date"></label><label>Função<input name="funcao"></label></div>
               <div class="form-grid"><label>Equipe<input name="equipe" list="teamOptions"></label><label>Data de nascimento<input name="dataNascimento" type="date"></label></div>
               <div class="form-grid"><label>E-mail (opcional)<input name="email" type="email"></label><label>Perfil<select name="perfil"><option value="COLABORADOR">Colaborador</option><option value="ADMIN">Administrador</option></select></label></div>
-              <label>Senha inicial / nova senha<input name="senha" type="password" minlength="8" placeholder="Mínimo 8 caracteres"></label>
+              <label>Senha temporária personalizada (opcional)<input name="senha" type="password" minlength="8" placeholder="Vazio = 123456; nova senha deve ter 8+ caracteres"></label>
               <button class="btn btn-primary" type="submit">Salvar colaborador</button>
             </form>
           </div>
