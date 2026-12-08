@@ -1,4 +1,4 @@
-GITHUB PAGES — APP DO COLABORADOR 360 — v1.6.0
+GITHUB PAGES — APP DO COLABORADOR 360 — v1.6.1
 
 Publique TODO o conteúdo deste ZIP na raiz do repositório APP_COLABORADOR_360, substituindo os arquivos existentes.
 
@@ -8,6 +8,6 @@ NOVA IDENTIDADE VISUAL:
 - A tela de abertura institucional aparece ANTES do login.
 - A tela de login usa a logo oficial com fundo branco.
 - Dentro do aplicativo, a barra superior mantém a logo com fundo azul.
-- Os arquivos splash-bg.png e logo-360-login.png são necessários para a abertura e o login.
+- Os arquivos splash-bg.png e logo-360-login.png é usada no login; logo-360-emblem.png e splash-bg.png são usados na abertura.
 
 ATENÇÃO: este pacote é somente frontend. Não coloque o Code.gs, CPFs, planilhas ou senhas no repositório público.

@@ -644,7 +644,7 @@ function finishSplashAndStart() {
     else setLoggedIn(false);
   }, 480);
 }
-setTimeout(finishSplashAndStart, 3000);
+setTimeout(finishSplashAndStart, 5200);
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
