@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.8 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -11,7 +11,11 @@ const state = {
   carouselTimer: null,
   pendingPost: null,
   postBusy: false,
-  currentPage: 'home'
+  currentPage: 'home',
+  profile: null,
+  profilePromise: null,
+  selectedProfilePhoto: '',
+  removeProfilePhoto: false
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -120,7 +124,7 @@ async function logoutCurrentUser(force = false) {
   if (button) button.disabled = true;
   try { if(state.token) await apiPost({acao:'logout',token:state.token}); } catch(_) {}
   sessionStorage.removeItem('colab360_token');
-  state.token=''; state.user=null; state.initial=null; state.admin=null; state.currentPage='home';
+  state.token=''; state.user=null; state.initial=null; state.admin=null; state.profile=null; state.profilePromise=null; state.selectedProfilePhoto=''; state.removeProfilePhoto=false; state.currentPage='home';
   $$('.page').forEach(el=>el.classList.toggle('active',el.id==='page-home'));
   $$('.bottom-nav [data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page==='home'));
   showLoginView();
@@ -142,6 +146,17 @@ async function resumeSavedSession() {
 }
 function currentUserInitials(name) {
   return String(name || '360').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+}
+
+function applyAvatar(element, name, photoDataUrl) {
+  if (!element) return;
+  if (photoDataUrl && /^data:image\/(jpeg|png|webp);base64,/i.test(photoDataUrl)) {
+    element.innerHTML = `<img src=\"${photoDataUrl}\" alt=\"Foto de ${esc(name||'colaborador')}\">`;
+    element.classList.add('has-photo');
+  } else {
+    element.textContent = currentUserInitials(name);
+    element.classList.remove('has-photo');
+  }
 }
 function openSideMenu() {
   const menu = $('#sideMenu');
@@ -177,7 +192,7 @@ function updateMenuUser() {
   const name = u.nome || 'Colaborador';
   $('#menuUserName').textContent = name;
   $('#menuUserMeta').textContent = [u.empresa, u.funcao, u.perfil === 'ADMIN' ? 'Administrador' : 'Colaborador'].filter(Boolean).join(' · ') || 'Grupo 360';
-  $('#menuAvatar').textContent = currentUserInitials(name);
+  applyAvatar($('#menuAvatar'), name, state.profile && state.profile.fotoDataUrl);
   $('#menuAdminNav').classList.toggle('hidden', u.perfil !== 'ADMIN');
 }
 function goPage(page) {
@@ -202,6 +217,7 @@ async function loadInitial() {
     if (!result || !result.sucesso) throw new Error(result && result.erro || 'Não foi possível carregar os dados.');
     state.initial = result;
     state.user = result.usuario;
+    state.profile = null; state.profilePromise = null;
     renderAll();
     setLoggedIn(true);
     goPage('home');
@@ -221,7 +237,7 @@ async function refreshAll() {
   try {
     const result = await apiGet('dadosIniciais', {token:state.token, data:todayISO()});
     if (!result || !result.sucesso) throw new Error(result && result.erro || 'Falha ao atualizar.');
-    state.initial = result; state.user = result.usuario; renderAll();
+    state.initial = result; state.user = result.usuario; state.profile = null; state.profilePromise = null; renderAll();
     if (state.currentPage === 'schedule') await loadSchedule($('#scheduleDate').value || todayISO());
     if (state.currentPage === 'admin' && state.user.perfil === 'ADMIN') await loadAdminData();
     showToast('Informações atualizadas.');
@@ -235,7 +251,7 @@ function renderAll() {
   const d = state.initial || {};
   $('#welcomeName').textContent = `Olá, ${(d.usuario && d.usuario.nome || 'colaborador').split(' ')[0]}!`;
   $('#welcomeMeta').textContent = [d.usuario && d.usuario.empresa, d.usuario && d.usuario.funcao, d.usuario && d.usuario.equipe].filter(Boolean).join(' · ') || 'Bem-vindo ao seu espaço de trabalho.';
-  $('#welcomeAvatar').textContent = currentUserInitials(d.usuario && d.usuario.nome);
+  applyAvatar($('#welcomeAvatar'), d.usuario && d.usuario.nome, state.profile && state.profile.fotoDataUrl);
   updateMenuUser();
   $('#todayLabel').textContent = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}).toUpperCase();
   $('#adminNav').classList.toggle('hidden', !d.admin);
@@ -344,10 +360,92 @@ function renderMyBankHours(bank) {
   updated.textContent=`Saldo do Velti com referência em ${formatDate(bank.dataReferencia)}${bank.atualizadoEm?' · atualizado no app em '+bank.atualizadoEm:''}.`;
 }
 
-function renderProfile() {
-  const u=state.user; if(!u)return;
-  $('#profileCard').innerHTML=`<div class="profile-head"><div class="profile-avatar">${esc(currentUserInitials(u.nome))}</div><div><h2>${esc(u.nome)}</h2><p>${esc(u.funcao||'Colaborador')} · ${esc(u.perfil==='ADMIN'?'Administração':'Grupo 360')}</p></div></div><div class="profile-grid"><div class="profile-field"><small>Código</small><strong>${esc(u.codigo)}</strong></div><div class="profile-field"><small>Empresa</small><strong>${esc(u.empresa||'Não informada')}</strong></div><div class="profile-field"><small>Equipe</small><strong>${esc(u.equipe||'Não vinculada')}</strong></div><div class="profile-field"><small>Data de admissão</small><strong>${formatDate(u.dataAdmissao)}</strong></div><div class="profile-field"><small>E-mail</small><strong>${esc(u.email||'Não informado')}</strong></div><div class="profile-field"><small>Data de nascimento</small><strong>${formatDate(u.dataNascimento)}</strong></div></div>`;
+async function renderProfile() {
+  if (!state.user) return;
+  if (state.profile) { renderProfileContent(); return; }
+  $('#profileCard').innerHTML='<div class="loading-card">Carregando seus dados...</div>';
+  if (!state.profilePromise) {
+    state.profilePromise = apiPost({acao:'obterMeuPerfil',token:state.token});
+  }
+  try {
+    const result=await state.profilePromise;
+    if (!result || !result.sucesso || !result.perfil) throw new Error(result && result.erro || 'Não foi possível carregar seu perfil.');
+    state.profile=result.perfil;
+    state.user={...state.user,email:result.perfil.email||'',dataNascimento:result.perfil.dataNascimento||''};
+    if (state.initial && state.initial.usuario) state.initial.usuario={...state.initial.usuario,email:state.user.email,dataNascimento:state.user.dataNascimento};
+    updateMenuUser();
+    applyAvatar($('#welcomeAvatar'),state.user.nome,state.profile.fotoDataUrl);
+    renderProfileContent();
+  } catch(err) {
+    state.profilePromise=null;
+    $('#profileCard').innerHTML=`<div class="empty-state">${esc(err.message||'Não foi possível carregar seus dados.')}<br><button class="btn btn-secondary profile-retry" type="button" id="retryProfileButton">Tentar novamente</button></div>`;
+    const retry=$('#retryProfileButton'); if(retry) retry.addEventListener('click',()=>{state.profilePromise=null;renderProfile();});
+  }
 }
+
+function renderProfileContent() {
+  const u=state.user||{}, p=state.profile||{};
+  const avatar=p.fotoDataUrl?`<img src="${p.fotoDataUrl}" alt="Foto de ${esc(u.nome)}">`:esc(currentUserInitials(u.nome));
+  $('#profileCard').innerHTML=`
+    <div class="profile-head">
+      <div class="profile-avatar ${p.fotoDataUrl?'has-photo':''}">${avatar}</div>
+      <div><h2>${esc(u.nome)}</h2><p>${esc(u.funcao||'Colaborador')} · ${esc(u.perfil==='ADMIN'?'Administração':'Grupo 360')}</p></div>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-field"><small>Código</small><strong>${esc(p.codigo||u.codigo)}</strong></div>
+      <div class="profile-field"><small>Empresa</small><strong>${esc(p.empresa||u.empresa||'Não informada')}</strong></div>
+      <div class="profile-field"><small>Equipe</small><strong>${esc(p.equipe||u.equipe||'Não vinculada')}</strong></div>
+      <div class="profile-field"><small>Data de admissão</small><strong>${formatDate(p.dataAdmissao||u.dataAdmissao)}</strong></div>
+      <div class="profile-field"><small>E-mail</small><strong>${esc(p.email||'Não informado')}</strong></div>
+      <div class="profile-field"><small>Data de nascimento</small><strong>${formatDate(p.dataNascimento)}</strong></div>
+      <div class="profile-field"><small>Telefone</small><strong>${esc(p.telefone?formatPhoneInput(p.telefone):'Não informado')}</strong></div>
+      <div class="profile-field"><small>CPF</small><strong>${esc(p.cpf||'Não informado')}</strong></div>
+      <div class="profile-field"><small>Tipo sanguíneo</small><strong>${esc(p.tipoSanguineo||'Não informado')}</strong></div>
+    </div>`;
+  const form=$('#profileEditForm');
+  if(form) {
+    form.querySelector('[name="dataNascimento"]').value=p.dataNascimento||'';
+    form.querySelector('[name="email"]').value=p.email||'';
+    form.querySelector('[name="telefone"]').value=formatPhoneInput(p.telefone||'');
+    form.querySelector('[name="cpf"]').value=formatCpfInput(p.cpf||'');
+    form.querySelector('[name="tipoSanguineo"]').value=p.tipoSanguineo||'';
+  }
+  state.selectedProfilePhoto=''; state.removeProfilePhoto=false;
+  const photoInput=$('#profilePhotoInput'); if(photoInput) photoInput.value='';
+  renderProfilePhotoPreview();
+  applyAvatar($('#welcomeAvatar'),u.nome,p.fotoDataUrl);
+  applyAvatar($('#menuAvatar'),u.nome,p.fotoDataUrl);
+}
+
+function formatCpfInput(value) {
+  const d=String(value||'').replace(/\D/g,'').slice(0,11);
+  return d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d{1,2})$/,'$1-$2');
+}
+function formatPhoneInput(value) {
+  const d=String(value||'').replace(/\D/g,'').slice(0,13);
+  if(d.length<=2)return d;
+  if(d.length<=6)return `(${d.slice(0,2)}) ${d.slice(2)}`;
+  if(d.length<=10)return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`;
+  return `(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`;
+}
+function renderProfilePhotoPreview() {
+  const el=$('#profilePhotoPreview'); if(!el)return;
+  const photo=state.selectedProfilePhoto || (!state.removeProfilePhoto && state.profile && state.profile.fotoDataUrl) || '';
+  if(photo) { el.innerHTML=`<img src="${photo}" alt="Prévia da foto do perfil">`; el.classList.add('has-photo'); }
+  else { el.textContent=currentUserInitials(state.user && state.user.nome); el.classList.remove('has-photo'); }
+}
+
+async function compressProfilePhoto(file) {
+  if(!file || !file.type || !file.type.startsWith('image/')) throw new Error('Selecione um arquivo de imagem.');
+  if(file.size>8*1024*1024) throw new Error('A foto deve ter no máximo 8 MB antes da compressão.');
+  const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));reader.readAsDataURL(file);});
+  const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('A imagem não pôde ser aberta.'));image.src=source;});
+  const side=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;
+  const canvas=document.createElement('canvas'); canvas.width=512; canvas.height=512;
+  const ctx=canvas.getContext('2d'); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,512,512); ctx.drawImage(img,sx,sy,side,side,0,0,512,512);
+  return canvas.toDataURL('image/jpeg',0.78);
+}
+
 
 async function loadSchedule(date) {
   const host=$('#scheduleList');
@@ -615,7 +713,7 @@ $('#loginForm').addEventListener('submit', async event => {
   try {
     const result=await apiPost({acao:'login',nome:data.nome,senha:data.senha});
     if(!result.sucesso)throw new Error(result.erro||'Não foi possível entrar.');
-    state.token=result.token;state.user=result.usuario;sessionStorage.setItem('colab360_token',state.token);
+    state.token=result.token;state.user=result.usuario;state.profile=null;state.profilePromise=null;state.selectedProfilePhoto='';state.removeProfilePhoto=false;sessionStorage.setItem('colab360_token',state.token);
     if(result.trocarSenha) showForcePasswordView(result.usuario);
     else await loadInitial();
   } catch(err){showToast(err.message);}
@@ -729,6 +827,44 @@ $('#adminBankHourList').addEventListener('click',async event=>{
   }
 });
 $('#personForm [name="dataNascimento"]');
+// Edição do perfil pessoal (os campos são gravados somente no cadastro do usuário autenticado).
+$('#profilePhotoInput').addEventListener('change',async event=>{
+  const file=event.target.files && event.target.files[0]; if(!file)return;
+  try {
+    state.selectedProfilePhoto=await compressProfilePhoto(file);
+    state.removeProfilePhoto=false;
+    renderProfilePhotoPreview();
+    showToast('Foto selecionada. Salve seus dados para confirmar.');
+  } catch(err) { event.target.value=''; showToast(err.message||'Não foi possível selecionar a foto.'); }
+});
+$('#removeProfilePhotoButton').addEventListener('click',()=>{
+  state.selectedProfilePhoto=''; state.removeProfilePhoto=true;
+  const input=$('#profilePhotoInput'); if(input) input.value='';
+  renderProfilePhotoPreview();
+});
+$('#profileEditForm [name="cpf"]').addEventListener('input',event=>{event.target.value=formatCpfInput(event.target.value);});
+$('#profileEditForm [name="telefone"]').addEventListener('input',event=>{event.target.value=formatPhoneInput(event.target.value);});
+$('#profileEditForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget, data=formData(form), button=$('#saveProfileButton');
+  button.disabled=true; button.textContent='Salvando dados...';
+  try {
+    const result=await apiPost({
+      acao:'salvarMeuPerfil',token:state.token,
+      dados:{dataNascimento:data.dataNascimento,email:data.email,telefone:data.telefone,cpf:data.cpf,tipoSanguineo:data.tipoSanguineo},
+      fotoBase64:state.selectedProfilePhoto||'', removerFoto:state.removeProfilePhoto
+    });
+    if(!result || !result.sucesso || !result.perfil) throw new Error(result && result.erro || 'Não foi possível salvar seu perfil.');
+    state.profile=result.perfil;
+    state.user={...state.user,email:result.perfil.email||'',dataNascimento:result.perfil.dataNascimento||''};
+    if(state.initial && state.initial.usuario) state.initial.usuario={...state.initial.usuario,email:state.user.email,dataNascimento:state.user.dataNascimento};
+    state.selectedProfilePhoto=''; state.removeProfilePhoto=false;
+    renderProfileContent(); updateMenuUser();
+    showToast(result.mensagem||'Seus dados foram atualizados.');
+  } catch(err) { showToast(err.message||'Não foi possível salvar seus dados.',5000); }
+  finally { button.disabled=false; button.textContent='💾 Salvar meus dados'; }
+});
+
 $('#changePasswordForm').addEventListener('submit',async event=>{
   event.preventDefault();const d=formData(event.currentTarget);
   try{const r=await apiPost({acao:'atualizarSenha',token:state.token,senhaAtual:d.senhaAtual,novaSenha:d.novaSenha});if(!r.sucesso)throw new Error(r.erro||'Falha ao alterar senha.');showToast(r.mensagem||'Senha atualizada.');event.currentTarget.reset();}catch(err){showToast(err.message);}

@@ -1,4 +1,4 @@
-APP DO COLABORADOR 360 — FRONTEND v1.7.7
+APP DO COLABORADOR 360 — FRONTEND v1.7.8
 
 ATUALIZAÇÃO
 - Botão ☰ abre o menu lateral com atalhos para Início, Programação, Comunicados, Campanhas, Aniversariantes e Meu Perfil.
@@ -8,7 +8,7 @@ ATUALIZAÇÃO
 - O avatar ao lado da saudação abre Meu Perfil.
 - O menu fecha ao escolher uma seção, tocar fora, usar o X ou pressionar Esc.
 - Ao sair e entrar com outra conta, o app sempre volta para a tela inicial.
-- Cache do Service Worker atualizado para v1.7.7.
+- Cache do Service Worker atualizado para v1.7.8.
 
 INSTALAÇÃO
 1. Extraia este ZIP.
@@ -18,3 +18,11 @@ INSTALAÇÃO
 
 BACKEND
 Esta atualização é somente do frontend. Não é necessário alterar o Google Apps Script nem a planilha.
+
+
+VERSÃO 1.7.8 — PERFIL PESSOAL
+- O colaborador pode editar foto, data de nascimento, e-mail, telefone, CPF e tipo sanguíneo.
+- Os dados ficam na aba COLABORADORES nas colunas novas TELEFONE, TIPO_SANGUINEO e FOTO_ID (acrescentadas ao final).
+- A foto fica em uma pasta privada do Google Drive e é entregue somente ao usuário autenticado no próprio perfil. Não compartilhar a pasta publicamente.
+- Depois de substituir o Code.gs, execute configurarAppColaborador() para acrescentar as colunas e autorizarFotosPerfilColaborador() uma vez para autorizar o armazenamento privado das fotos.
+- Reimplante o Apps Script como nova versão e atualize o frontend no GitHub Pages. Não execute rotinas de redefinição de senha.

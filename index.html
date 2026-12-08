@@ -30,7 +30,7 @@
       <div class="splash-progress" aria-hidden="true"><span></span></div>
       <div class="splash-loading-label">Preparando seu ambiente...</div>
       <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
-      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.7</div>
+      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.8</div>
     </div>
   </section>
 
@@ -105,7 +105,7 @@
       <div class="side-menu-foot">
         <button type="button" id="menuRefreshButton"><span>🔄</span>Atualizar informações</button>
         <button type="button" id="menuLogoutButton"><span>🚪</span>Sair do aplicativo</button>
-        <small>APP DO COLABORADOR · v1.7.7</small>
+        <small>APP DO COLABORADOR · v1.7.8</small>
       </div>
     </aside>
 
@@ -185,13 +185,37 @@
       </section>
 
       <section id="page-profile" class="page">
-        <div class="page-title-row"><div><span class="eyebrow">SEUS DADOS</span><h1>Meu perfil</h1></div></div>
-        <div id="profileCard" class="profile-card"></div>
+        <div class="page-title-row"><div><span class="eyebrow">SEUS DADOS</span><h1>Meu perfil</h1><p class="muted">Confira suas informações e mantenha seus contatos atualizados.</p></div></div>
+        <div id="profileCard" class="profile-card"><div class="loading-card">Carregando seus dados...</div></div>
+        <div class="panel-card profile-edit-panel">
+          <div class="form-title-row"><div><h2>Editar meus dados</h2><p class="muted">Você pode atualizar seus contatos e informações pessoais.</p></div></div>
+          <form id="profileEditForm" class="stack">
+            <div class="profile-photo-edit">
+              <div id="profilePhotoPreview" class="profile-photo-preview">FT</div>
+              <div class="profile-photo-actions">
+                <strong>Foto do perfil</strong>
+                <label class="btn btn-secondary profile-photo-select" for="profilePhotoInput">📷 Escolher foto</label>
+                <input id="profilePhotoInput" type="file" accept="image/*" class="visually-hidden">
+                <button id="removeProfilePhotoButton" class="text-button" type="button">Remover foto</button>
+                <small class="form-help">A imagem será salva de forma privada no cadastro da 360.</small>
+              </div>
+            </div>
+            <div class="form-grid profile-edit-grid">
+              <label>Data de nascimento<input name="dataNascimento" type="date" autocomplete="bday"></label>
+              <label>E-mail<input name="email" type="email" autocomplete="email" placeholder="seuemail@exemplo.com"></label>
+              <label>Telefone de contato<input name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(21) 99999-9999"></label>
+              <label>CPF<input name="cpf" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00"></label>
+              <label>Tipo sanguíneo<select name="tipoSanguineo"><option value="">Não informado</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></label>
+            </div>
+            <p class="form-help profile-privacy-note">Código, empresa, função, equipe e data de admissão são informações controladas pela administração. CPF e tipo sanguíneo ficam restritos ao seu perfil e ao cadastro administrativo.</p>
+            <button class="btn btn-primary" type="submit" id="saveProfileButton">💾 Salvar meus dados</button>
+          </form>
+        </div>
         <div class="panel-card">
           <h2>Alterar senha</h2>
           <form id="changePasswordForm" class="stack">
-            <label>Senha atual<input name="senhaAtual" type="password" required></label>
-            <label>Nova senha<input name="novaSenha" type="password" minlength="8" required></label>
+            <label>Senha atual<input name="senhaAtual" type="password" required autocomplete="current-password"></label>
+            <label>Nova senha<input name="novaSenha" type="password" minlength="8" required autocomplete="new-password"></label>
             <button class="btn btn-primary" type="submit">Salvar nova senha</button>
           </form>
         </div>
