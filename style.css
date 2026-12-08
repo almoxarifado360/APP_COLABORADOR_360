@@ -35,3 +35,35 @@
 .bank-hour-chip.negative{background:#fff0ed;color:#b94736}
 .bank-hour-chip.zero{background:#edf2f7;color:#52647a}
 @media(max-width:520px){.bank-admin-summary{grid-template-columns:1fr 1fr}.bank-admin-summary .bank-metric:last-child{grid-column:1/-1}.bank-hours-personal-body{gap:7px}.bank-hours-personal-body strong{font-size:27px}}
+
+
+/* Abertura institucional antes do login — Grupo 360 */
+.splash-screen{
+  position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;justify-content:space-between;
+  min-height:100svh;padding:clamp(24px,5vh,54px) clamp(18px,5vw,32px) max(28px,env(safe-area-inset-bottom));
+  overflow:hidden;color:#fff;background:#061d3e url('splash-bg.png') center center/cover no-repeat;
+  transition:opacity .48s ease,visibility .48s ease;
+}
+.splash-screen:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,24,54,.24) 0%,rgba(4,26,58,.18) 45%,rgba(2,19,42,.58) 100%);pointer-events:none}
+.splash-content,.splash-bottom{position:relative;z-index:1}
+.splash-content{display:flex;flex-direction:column;align-items:center;text-align:center;gap:clamp(22px,5vh,46px)}
+.splash-logo-card{width:min(86vw,390px);padding:7px 12px;background:#fff;border-radius:15px;box-shadow:0 8px 28px rgba(0,0,0,.23);overflow:hidden}
+.splash-logo-card img{display:block;width:100%;height:auto;object-fit:contain}
+.splash-welcome{width:100%;text-shadow:0 2px 10px rgba(0,0,0,.32)}
+.splash-kicker{font-size:11px;font-weight:900;letter-spacing:2.4px;color:#67d9ff}
+.splash-welcome h1{margin:8px 0 8px;font-size:clamp(30px,7vw,43px);line-height:1.02;font-weight:900;letter-spacing:-.7px;color:#fff}
+.splash-welcome p{margin:0;color:#e4f5ff;font-size:13px;font-weight:750;letter-spacing:.3px}
+.splash-welcome p span{color:#27c5f3;padding:0 3px}
+.splash-bottom{text-align:center;margin-top:auto;padding-top:clamp(24px,7vh,70px)}
+.splash-progress{height:7px;width:min(76vw,310px);margin:0 auto 10px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.35);border-radius:999px;overflow:hidden}
+.splash-progress span{display:block;width:38%;height:100%;border-radius:999px;background:linear-gradient(90deg,#08aeea,#b9f3ff);box-shadow:0 0 12px rgba(0,190,255,.6);animation:splashLoading 2.45s ease-in-out forwards}
+.splash-loading-label{font-size:12px;font-weight:700;color:#e0f2ff;letter-spacing:.35px}
+.splash-motto{margin-top:clamp(24px,5vh,42px);font-size:10px;font-weight:900;letter-spacing:2.2px;color:#a9eaff}
+.splash-screen.splash-exit{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes splashLoading{0%{width:8%}45%{width:62%}100%{width:100%}}
+
+/* A logo branca e limpa na tela de login; dentro do app permanece a logo azul. */
+.login-brand{background:#fff;border-radius:0;padding:0;margin:0 auto 17px;max-width:350px;overflow:hidden}
+.login-brand img{display:block;width:100%;height:auto;max-height:155px;object-fit:contain}
+@media(max-height:740px){.splash-screen{padding-top:22px;padding-bottom:max(20px,env(safe-area-inset-bottom))}.splash-content{gap:15px}.splash-logo-card{width:min(78vw,330px)}.splash-welcome h1{font-size:30px}.splash-bottom{padding-top:18px}.splash-motto{margin-top:18px}}
+@media(min-width:700px){.splash-screen{background-position:center 57%}.splash-content{gap:24px}.splash-logo-card{width:min(55vw,410px)}}

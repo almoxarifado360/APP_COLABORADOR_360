@@ -11,15 +11,32 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preload" as="image" href="splash-bg.png">
   <link rel="stylesheet" href="style.css">
   <title>App do Colaborador | Grupo 360</title>
 </head>
 <body>
+  <section id="splashView" class="splash-screen" aria-label="Abertura do aplicativo Grupo 360">
+    <div class="splash-content">
+      <div class="splash-logo-card"><img src="logo-360-login.png" alt="Grupo 360 Manutenção"></div>
+      <div class="splash-welcome">
+        <span class="splash-kicker">GRUPO 360 MANUTENÇÃO</span>
+        <h1>Bem-vindo à<br>nossa equipe.</h1>
+        <p>Bombas <span>•</span> Motores <span>•</span> Automação</p>
+      </div>
+    </div>
+    <div class="splash-bottom">
+      <div class="splash-progress" aria-hidden="true"><span></span></div>
+      <div class="splash-loading-label">Preparando seu ambiente...</div>
+      <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
+    </div>
+  </section>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <section id="loginView" class="login-screen">
+  <section id="loginView" class="login-screen hidden">
     <div class="login-card">
-      <div class="login-brand"><img src="logo-360.png" alt="Grupo 360 Manutenção"></div>
+      <div class="login-brand"><img src="logo-360-login.png" alt="Grupo 360 Manutenção"></div>
       <div class="login-title">APP DO COLABORADOR</div>
       <p class="login-subtitle">Programação, comunicados e informações da 360 em um só lugar.</p>
       <form id="loginForm" class="stack">

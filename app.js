@@ -631,8 +631,20 @@ $('#adminPeopleList').addEventListener('click',async event=>{
 resetForm($('#campaignForm'),['dataInicio','dataFim']);
 resetForm($('#communicationForm'),['dataInicio','dataFim']);
 
-// Recupera uma sessão ainda válida ao reabrir o PWA.
-if (state.token) loadInitial(); else setLoggedIn(false);
+// A tela de abertura aparece primeiro; depois dela, o app abre login ou restaura a sessão.
+let splashFinished = false;
+function finishSplashAndStart() {
+  if (splashFinished) return;
+  splashFinished = true;
+  const splash = $('#splashView');
+  splash.classList.add('splash-exit');
+  setTimeout(() => {
+    splash.classList.add('hidden');
+    if (state.token) loadInitial();
+    else setLoggedIn(false);
+  }, 480);
+}
+setTimeout(finishSplashAndStart, 3000);
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
