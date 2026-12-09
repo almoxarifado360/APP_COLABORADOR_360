@@ -30,7 +30,7 @@
       <div class="splash-progress" aria-hidden="true"><span></span></div>
       <div class="splash-loading-label">Preparando seu ambiente...</div>
       <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
-      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.8</div>
+      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.9</div>
     </div>
   </section>
 
@@ -105,7 +105,7 @@
       <div class="side-menu-foot">
         <button type="button" id="menuRefreshButton"><span>🔄</span>Atualizar informações</button>
         <button type="button" id="menuLogoutButton"><span>🚪</span>Sair do aplicativo</button>
-        <small>APP DO COLABORADOR · v1.7.8</small>
+        <small>APP DO COLABORADOR · v1.7.9</small>
       </div>
     </aside>
 
@@ -180,8 +180,19 @@
       </section>
 
       <section id="page-birthdays" class="page">
-        <div class="page-title-row"><div><span class="eyebrow">DATAS ESPECIAIS</span><h1>Aniversariantes</h1><p class="muted">Quem comemora mais um ano neste mês.</p></div></div>
-        <div id="birthdaysList" class="card-list"></div>
+        <div class="page-title-row"><div><span class="eyebrow">DATAS ESPECIAIS</span><h1>Aniversariantes</h1><p class="muted">Consulte os aniversários da equipe ao longo do ano.</p></div></div>
+        <section class="birthday-calendar-card" aria-label="Calendário de aniversariantes">
+          <div class="birthday-calendar-head">
+            <div><span class="eyebrow">CALENDÁRIO</span><h2 id="birthdayMonthTitle">Dezembro 2026</h2><span id="birthdayMonthCount" class="birthday-month-count">0 aniversariantes</span></div>
+            <div class="birthday-month-nav"><button type="button" data-birthday-month="-1" aria-label="Mês anterior">‹</button><button type="button" data-birthday-month="1" aria-label="Próximo mês">›</button></div>
+          </div>
+          <div id="birthdayCalendar" class="birthday-calendar-grid"></div>
+          <div class="birthday-calendar-legend"><span><i></i> Aniversário</span><span><b></b> Hoje</span></div>
+        </section>
+        <section class="birthday-people-section">
+          <div class="section-heading birthday-people-heading"><div><span class="eyebrow">PESSOAS ESPECIAIS</span><h2 id="birthdayPeopleTitle">Aniversariantes deste mês</h2><p id="birthdaySelectedSubtitle" class="muted">Toque em um dia marcado para filtrar os aniversariantes.</p></div><button type="button" id="clearBirthdayFilter" class="text-button hidden">Ver todos</button></div>
+          <div id="birthdayPeopleList" class="birthday-profile-list"></div>
+        </section>
       </section>
 
       <section id="page-profile" class="page">
@@ -300,6 +311,7 @@
               <div class="form-grid"><label>Empresa<select name="empresa"><option value="">Selecione</option><option>AJ</option><option>PUMPTEC</option><option>ESTAGIARIA</option><option>FREELANCER</option><option>--</option></select></label><label>CPF<input name="cpf" inputmode="numeric" placeholder="000.000.000-00"></label></div>
               <div class="form-grid"><label>Data de admissão<input name="dataAdmissao" type="date"></label><label>Função<input name="funcao"></label></div>
               <div class="form-grid"><label>Equipe<input name="equipe" list="teamOptions"></label><label>Data de nascimento<input name="dataNascimento" type="date"></label></div>
+              <label>Aniversário (dia/mês)<input name="aniversario" inputmode="numeric" placeholder="DD/MM" maxlength="5"></label>
               <div class="form-grid"><label>E-mail (opcional)<input name="email" type="email"></label><label>Perfil<select name="perfil"><option value="COLABORADOR">Colaborador</option><option value="ADMIN">Administrador</option></select></label></div>
               <label>Senha temporária personalizada (opcional)<input name="senha" type="password" minlength="8" placeholder="Vazio = 123456; nova senha deve ter 8+ caracteres"></label>
               <button class="btn btn-primary" type="submit">Salvar colaborador</button>

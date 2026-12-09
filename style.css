@@ -176,3 +176,45 @@ body.menu-open{overflow:hidden}
 .profile-privacy-note{line-height:1.5;background:#f7f9fc;border-radius:10px;padding:9px;margin:0;}
 .profile-retry{margin-top:10px;}
 @media(max-width:420px){.profile-photo-preview{width:74px;height:74px;flex-basis:74px}.profile-photo-edit{gap:10px;padding:10px}.profile-edit-grid{grid-template-columns:1fr;}}
+
+
+/* v1.7.9 — calendário mensal e cartões de aniversariantes */
+.birthday-calendar-card{background:#fff;border:1px solid #e0e9f2;border-radius:20px;padding:16px;box-shadow:0 4px 16px rgba(16,45,84,.07);margin:4px 0 22px}
+.birthday-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.birthday-calendar-head h2{margin:3px 0 2px;color:var(--blue);font-size:21px;text-transform:capitalize}
+.birthday-month-count{display:block;color:var(--muted);font-size:11px;font-weight:750}
+.birthday-month-nav{display:flex;gap:7px}
+.birthday-month-nav button{width:38px;height:38px;border:1px solid #dce7f2;border-radius:12px;background:#f3f8fd;color:var(--blue);font-size:25px;line-height:1;font-weight:500}
+.birthday-month-nav button:active{background:#deedff}
+.birthday-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.birthday-weekday{display:grid;place-items:center;height:28px;color:#7b8da2;font-size:10px;font-weight:900}
+.birthday-calendar-blank{height:49px}
+.birthday-calendar-day{position:relative;min-width:0;height:49px;border:1px solid transparent;border-radius:12px;background:#f5f8fc;color:#253c59;font-size:13px;font-weight:750;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px}
+.birthday-calendar-day em{display:block;width:4px;height:4px}
+.birthday-calendar-day.has-birthday{background:#f0eaff;border-color:#d6c5ff;color:#6339a6}
+.birthday-calendar-day.has-birthday i{display:grid;place-items:center;min-width:14px;height:14px;border-radius:20px;background:#8f52d5;color:#fff;font-size:8px;font-style:normal;line-height:1;padding:0 3px}
+.birthday-calendar-day.is-today{box-shadow:inset 0 0 0 1.5px #00a9e8}
+.birthday-calendar-day.is-selected{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 10px rgba(18,63,123,.22)}
+.birthday-calendar-day.is-selected i{background:#fff;color:var(--blue)}
+.birthday-calendar-legend{display:flex;gap:16px;align-items:center;margin-top:13px;color:#73849a;font-size:10px;font-weight:750}
+.birthday-calendar-legend span{display:flex;align-items:center;gap:6px}
+.birthday-calendar-legend i,.birthday-calendar-legend b{display:block;width:9px;height:9px;border-radius:50%;background:#8f52d5}
+.birthday-calendar-legend b{background:#00a9e8}
+.birthday-people-section{margin-bottom:18px}
+.birthday-people-heading{align-items:flex-start}
+.birthday-people-heading h2{margin:3px 0 3px;font-size:18px;color:var(--blue)}
+.birthday-people-heading .muted{font-size:11px;margin:0}
+.birthday-profile-list{display:grid;gap:9px}
+.birthday-profile-card{display:flex;align-items:center;gap:12px;min-width:0;padding:12px;background:#fff;border:1px solid #e2eaf3;border-radius:15px;box-shadow:0 2px 8px rgba(20,45,76,.045)}
+.birthday-profile-card.birthday-profile-today{border:1.5px solid #9a70df;background:linear-gradient(105deg,#fbf8ff,#fff)}
+.birthday-profile-avatar{width:48px;height:48px;flex:0 0 48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#c18af2,#7850bd);color:#fff;font-size:14px;font-weight:900;box-shadow:0 3px 9px rgba(120,80,189,.18)}
+.birthday-profile-info{display:grid;gap:2px;min-width:0;flex:1}
+.birthday-profile-info strong{color:var(--blue);font-size:13px;overflow-wrap:anywhere}
+.birthday-profile-info small{color:var(--muted);font-size:10px}
+.birthday-profile-info span{color:#7453a7;font-size:10px;font-weight:800;margin-top:1px}
+.birthday-upcoming{margin-left:auto;border-radius:999px;background:#f0eaff;color:#7140a8;padding:5px 8px;font-size:9px;font-weight:900;white-space:nowrap}
+.birthday-profile-card .birthday-today{margin-left:auto;white-space:nowrap}
+@media(min-width:700px){.birthday-calendar-card{max-width:520px;padding:20px}.birthday-calendar-grid{gap:7px}.birthday-calendar-day{height:55px}.birthday-calendar-blank{height:55px}.birthday-profile-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.birthday-calendar-card{padding:12px}.birthday-calendar-grid{gap:3px}.birthday-calendar-day{height:43px;border-radius:9px}.birthday-calendar-blank{height:43px}.birthday-profile-card{gap:9px;padding:10px}.birthday-profile-avatar{width:42px;height:42px;flex-basis:42px}.birthday-upcoming,.birthday-profile-card .birthday-today{font-size:8px;padding:4px 6px}}
+
+.birthday-people-heading .text-button{color:var(--blue2)}

@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.8 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.9 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -15,7 +15,10 @@ const state = {
   profile: null,
   profilePromise: null,
   selectedProfilePhoto: '',
-  removeProfilePhoto: false
+  removeProfilePhoto: false,
+  birthdayMonth: new Date().getMonth() + 1,
+  birthdayYear: new Date().getFullYear(),
+  birthdaySelectedDay: null
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -205,6 +208,7 @@ function goPage(page) {
   $$('.page').forEach(el => el.classList.toggle('active', el.id === `page-${page}`));
   $$('.bottom-nav [data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
   if (page === 'schedule') loadSchedule($('#scheduleDate').value || todayISO());
+  if (page === 'birthdays') renderBirthdayCalendar((state.initial && state.initial.aniversariantes) || []);
   if (page === 'admin') loadAdminData();
   if (page === 'profile') renderProfile();
   closeSideMenu();
@@ -258,10 +262,11 @@ function renderAll() {
   renderCarousel(d.campanhas || []);
   renderScheduleCards(d.programacoes || [], $('#homeSchedule'));
   renderNotices(d.comunicados || [], $('#homeCommunications'));
-  renderBirthdays(d.aniversariantes || [], $('#homeBirthdays'), true);
+  const currentBirthdayMonth = new Date().getMonth() + 1;
+  renderBirthdays((d.aniversariantes || []).filter(b => Number(b.mes) === currentBirthdayMonth), $('#homeBirthdays'), true);
+  renderBirthdayCalendar(d.aniversariantes || []);
   renderCampaignPage(d.campanhas || []);
   renderNotices(d.comunicados || [], $('#communicationsList'));
-  renderBirthdays(d.aniversariantes || [], $('#birthdaysList'), false);
   renderProfile();
   renderMyBankHours(d.bancoHoras || null);
 }
@@ -338,12 +343,70 @@ function renderCampaignPage(items) {
   host.innerHTML=items.map(c=>`<article class="campaign-card">${c.IMAGEM_URL&&/^https:\/\//i.test(c.IMAGEM_URL)?`<img class="campaign-image" src="${esc(c.IMAGEM_URL)}" alt="${esc(c.TITULO)}" loading="lazy">`:'<div class="campaign-image"></div>'}<div class="campaign-body"><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO)}</p><div class="campaign-period">Válida de ${formatDate(c.DATA_INICIO)} até ${formatDate(c.DATA_FIM)}</div>${c.LINK_URL&&/^https:\/\//i.test(c.LINK_URL)?`<p><a href="${esc(c.LINK_URL)}" target="_blank" rel="noopener">Saiba mais ↗</a></p>`:''}</div></article>`).join('');
 }
 function renderBirthdays(items, host, compact) {
-  if (!items || !items.length) { host.innerHTML='<div class="empty-state">Não há aniversariantes cadastrados para este mês.</div>'; return; }
-  if (compact) {
-    host.innerHTML=items.map(b=>`<div class="birthday-chip"><span class="birthday-date">${String(b.dia).padStart(2,'0')}</span><div><strong>${esc(b.nome)}</strong><small>${esc(b.equipe || 'Grupo 360')}</small></div></div>`).join('');
-  } else {
-    host.innerHTML=items.map(b=>`<div class="birthday-card"><span class="birthday-date">${String(b.dia).padStart(2,'0')}</span><div><strong>${esc(b.nome)}</strong><small>${esc(b.equipe || 'Grupo 360')}</small></div>${b.hoje?'<span class="birthday-today">É HOJE! 🎉</span>':''}</div>`).join('');
+  if (!host) return;
+  if (!items || !items.length) { host.innerHTML='<div class="empty-state">Nenhum aniversário cadastrado para este mês.</div>'; return; }
+  host.innerHTML=items.map(b=>`<div class="birthday-chip"><span class="birthday-date">${String(b.dia).padStart(2,'0')}</span><div><strong>${esc(shortPersonName(b.nome))}</strong><small>${esc(b.equipe || 'Grupo 360')}</small></div>${b.hoje?'<span class="birthday-today">🎉</span>':''}</div>`).join('');
+}
+function shortPersonName(name) {
+  const parts=String(name||'').trim().split(/\s+/).filter(Boolean);
+  if(parts.length<=2) return parts.join(' ');
+  return parts.slice(0,2).join(' ');
+}
+function birthdayInitials(name) {
+  return String(name||'360').split(/\s+/).filter(Boolean).slice(0,2).map(p=>p[0]).join('').toUpperCase();
+}
+function renderBirthdayCalendar(items) {
+  const calendar=$('#birthdayCalendar'), monthTitle=$('#birthdayMonthTitle'), countLabel=$('#birthdayMonthCount'), people=$('#birthdayPeopleList'), subtitle=$('#birthdaySelectedSubtitle');
+  if(!calendar||!monthTitle||!people) return;
+  const month=Number(state.birthdayMonth)||new Date().getMonth()+1;
+  const year=Number(state.birthdayYear)||new Date().getFullYear();
+  const monthName=new Date(year,month-1,1).toLocaleDateString('pt-BR',{month:'long'});
+  const monthBirthdays=(items||[]).filter(b=>Number(b.mes)===month).sort((a,b)=>Number(a.dia)-Number(b.dia)||String(a.nome).localeCompare(String(b.nome),'pt-BR'));
+  monthTitle.textContent=monthName.charAt(0).toUpperCase()+monthName.slice(1)+' '+year;
+  countLabel.textContent=`${monthBirthdays.length} ${monthBirthdays.length===1?'aniversariante':'aniversariantes'}`;
+  const weekdayNames=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
+  const firstWeekday=new Date(year,month-1,1).getDay();
+  const daysInMonth=new Date(year,month,0).getDate();
+  const birthdaysByDay={};
+  monthBirthdays.forEach(b=>{const day=Number(b.dia);(birthdaysByDay[day]||(birthdaysByDay[day]=[])).push(b);});
+  const today=new Date();
+  const isCurrentMonth=today.getFullYear()===year && today.getMonth()+1===month;
+  let cells=weekdayNames.map(day=>`<div class="birthday-weekday">${day}</div>`).join('');
+  for(let i=0;i<firstWeekday;i++) cells+='<div class="birthday-calendar-blank" aria-hidden="true"></div>';
+  for(let day=1;day<=daysInMonth;day++) {
+    const has=(birthdaysByDay[day]||[]).length>0;
+    const isToday=isCurrentMonth&&today.getDate()===day;
+    const selected=Number(state.birthdaySelectedDay)===day;
+    cells+=`<button type="button" class="birthday-calendar-day ${has?'has-birthday':''} ${isToday?'is-today':''} ${selected?'is-selected':''}" data-birthday-day="${day}" aria-label="${day} de ${monthName}${has?`, ${birthdaysByDay[day].length} aniversariante(s)`:''}"><span>${day}</span>${has?`<i>${birthdaysByDay[day].length}</i>`:'<em></em>'}</button>`;
   }
+  calendar.innerHTML=cells;
+  const selected=Number(state.birthdaySelectedDay);
+  const displayed=selected?monthBirthdays.filter(b=>Number(b.dia)===selected):monthBirthdays;
+  const title=selected?`Aniversariantes do dia ${String(selected).padStart(2,'0')}/${String(month).padStart(2,'0')}`:'Aniversariantes deste mês';
+  subtitle.textContent=selected?`${displayed.length} ${displayed.length===1?'pessoa faz aniversário':'pessoas fazem aniversário'} nesta data`:'Toque em um dia marcado para filtrar os aniversariantes.';
+  const peopleTitle=$('#birthdayPeopleTitle');
+  if(peopleTitle) peopleTitle.textContent=selected?`Aniversariantes em ${String(selected).padStart(2,'0')}/${String(month).padStart(2,'0')}`:'Aniversariantes deste mês';
+  const clearButton=$('#clearBirthdayFilter');
+  if(clearButton) clearButton.classList.toggle('hidden',!selected);
+  if(!displayed.length) {
+    people.innerHTML=selected?'<div class="empty-state">Ninguém faz aniversário nesta data. Escolha outro dia marcado no calendário.</div>':'<div class="empty-state">Não há aniversários cadastrados neste mês. As datas aparecem aqui quando forem preenchidas no cadastro do colaborador.</div>';
+    return;
+  }
+  const todayDay=isCurrentMonth?today.getDate():-1;
+  const next=month===today.getMonth()+1&&year===today.getFullYear()?monthBirthdays.find(b=>Number(b.dia)>=todayDay):null;
+  people.innerHTML=displayed.map(b=>{
+    const isToday=isCurrentMonth&&Number(b.dia)===today.getDate();
+    const isNext=!!next&&next===b&&!isToday;
+    const badge=isToday?'<span class="birthday-today">É HOJE! 🎉</span>':isNext?'<span class="birthday-upcoming">PRÓXIMO 🎂</span>':'';
+    return `<article class="birthday-profile-card ${isToday?'birthday-profile-today':''}"><div class="birthday-profile-avatar">${esc(birthdayInitials(b.nome))}</div><div class="birthday-profile-info"><strong>${esc(b.nome)}</strong><small>${esc(b.equipe||'Grupo 360')}</small><span>🎂 ${String(b.dia).padStart(2,'0')}/${String(b.mes).padStart(2,'0')}</span></div>${badge}</article>`;
+  }).join('');
+}
+function shiftBirthdayMonth(delta) {
+  const date=new Date(state.birthdayYear,state.birthdayMonth-1+delta,1);
+  state.birthdayMonth=date.getMonth()+1;
+  state.birthdayYear=date.getFullYear();
+  state.birthdaySelectedDay=null;
+  renderBirthdayCalendar((state.initial&&state.initial.aniversariantes)||[]);
 }
 function renderMyBankHours(bank) {
   const value=$('#myBankHoursValue'), status=$('#myBankHoursStatus'), updated=$('#myBankHoursUpdated');
@@ -625,7 +688,7 @@ function renderAdminCommunications(items) {
 }
 function renderAdminPeople(items) {
   const host=$('#adminPeopleList');
-  host.innerHTML=items.length?items.map(p=>`<div class="admin-record"><div><strong>${esc(p.nome)}</strong><small>${esc(p.empresa||'Empresa não informada')} · ${esc(p.codigo)} · ${esc(p.funcao||'Função não informada')} · ${esc(p.perfil)} · ${esc(p.dataAdmissao?formatDate(p.dataAdmissao):'Admissão não informada')} · ${p.ativo?'Ativo':'Inativo'}</small></div><div class="record-actions"><button data-edit-person="${esc(p.id)}">Editar</button><button class="${p.ativo?'danger':''}" data-toggle-person="${esc(p.id)}" data-active="${p.ativo?'SIM':'NAO'}">${p.ativo?'Desativar':'Ativar'}</button></div></div>`).join(''):'<div class="empty-state">Nenhum colaborador cadastrado.</div>';
+  host.innerHTML=items.length?items.map(p=>`<div class="admin-record"><div><strong>${esc(p.nome)}</strong><small>${esc(p.empresa||'Empresa não informada')} · ${esc(p.codigo)} · ${esc(p.funcao||'Função não informada')} · ${esc(p.perfil)} · ${esc(p.aniversario?'Aniversário '+p.aniversario:'Aniversário não informado')} · ${esc(p.dataAdmissao?formatDate(p.dataAdmissao):'Admissão não informada')} · ${p.ativo?'Ativo':'Inativo'}</small></div><div class="record-actions"><button data-edit-person="${esc(p.id)}">Editar</button><button class="${p.ativo?'danger':''}" data-toggle-person="${esc(p.id)}" data-active="${p.ativo?'SIM':'NAO'}">${p.ativo?'Desativar':'Ativar'}</button></div></div>`).join(''):'<div class="empty-state">Nenhum colaborador cadastrado.</div>';
 }
 
 function renderAdminBankHours(items, summary) {
@@ -756,6 +819,14 @@ $$('[data-scope]').forEach(button=>button.addEventListener('click',()=>{
   loadSchedule($('#scheduleDate').value||todayISO());
 }));
 
+$('#page-birthdays').addEventListener('click',event=>{
+  const monthButton=event.target.closest('[data-birthday-month]');
+  if(monthButton){shiftBirthdayMonth(Number(monthButton.dataset.birthdayMonth));return;}
+  const dayButton=event.target.closest('[data-birthday-day]');
+  if(dayButton){const day=Number(dayButton.dataset.birthdayDay);state.birthdaySelectedDay=state.birthdaySelectedDay===day?null:day;renderBirthdayCalendar((state.initial&&state.initial.aniversariantes)||[]);}
+});
+$('#clearBirthdayFilter').addEventListener('click',()=>{state.birthdaySelectedDay=null;renderBirthdayCalendar((state.initial&&state.initial.aniversariantes)||[]);});
+
 document.addEventListener('click',event=>{
   const auvo=event.target.closest('[data-auvo]');
   if(auvo){const url=auvo.dataset.auvo;if(/^https:\/\//i.test(url))window.open(url,'_blank','noopener');return;}
@@ -827,6 +898,7 @@ $('#adminBankHourList').addEventListener('click',async event=>{
   }
 });
 $('#personForm [name="dataNascimento"]');
+$('#personForm [name="aniversario"]').addEventListener('input',event=>{const digits=event.target.value.replace(/\D/g,'').slice(0,4);event.target.value=digits.length>2?digits.slice(0,2)+'/'+digits.slice(2):digits;});
 // Edição do perfil pessoal (os campos são gravados somente no cadastro do usuário autenticado).
 $('#profilePhotoInput').addEventListener('change',async event=>{
   const file=event.target.files && event.target.files[0]; if(!file)return;
@@ -888,7 +960,7 @@ $('#adminCommunicationList').addEventListener('click',async event=>{
 });
 $('#adminPeopleList').addEventListener('click',async event=>{
   const edit=event.target.closest('[data-edit-person]');
-  if(edit){const p=state.admin.usuarios.find(x=>x.id===edit.dataset.editPerson);if(p){fillForm($('#personForm'),{id:p.id,codigo:p.codigo,nome:p.nome,empresa:p.empresa,cpf:p.cpf,dataAdmissao:p.dataAdmissao,equipe:p.equipe,funcao:p.funcao,dataNascimento:p.dataNascimento,email:p.email,perfil:p.perfil,ativo:p.ativo?'SIM':'NAO'});setAdminTab('people');$('#personForm').scrollIntoView({behavior:'smooth'});}return;}
+  if(edit){const p=state.admin.usuarios.find(x=>x.id===edit.dataset.editPerson);if(p){fillForm($('#personForm'),{id:p.id,codigo:p.codigo,nome:p.nome,empresa:p.empresa,cpf:p.cpf,dataAdmissao:p.dataAdmissao,equipe:p.equipe,funcao:p.funcao,dataNascimento:p.dataNascimento,aniversario:p.aniversario,email:p.email,perfil:p.perfil,ativo:p.ativo?'SIM':'NAO'});setAdminTab('people');$('#personForm').scrollIntoView({behavior:'smooth'});}return;}
   const toggle=event.target.closest('[data-toggle-person]');if(toggle){const next=toggle.dataset.active==='SIM'?'NAO':'SIM';if(confirm(`${next==='SIM'?'Ativar':'Desativar'} este colaborador?`)){try{const r=await apiPost({acao:'alterarStatusColaborador',token:state.token,id:toggle.dataset.togglePerson,ativo:next});if(!r.sucesso)throw new Error(r.erro||'Falha ao atualizar status.');showToast(r.mensagem||'Status atualizado.');loadAdminData();}catch(err){showToast(err.message);}}}
 });
 

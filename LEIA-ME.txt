@@ -1,28 +1,38 @@
-APP DO COLABORADOR 360 — FRONTEND v1.7.8
+APP DO COLABORADOR 360 — VERSÃO 1.7.9
 
-ATUALIZAÇÃO
-- Botão ☰ abre o menu lateral com atalhos para Início, Programação, Comunicados, Campanhas, Aniversariantes e Meu Perfil.
-- A opção Administração aparece somente para usuários com perfil ADMIN.
-- O botão 🔄 consulta novamente os dados iniciais e atualiza também a programação ou o painel administrativo quando a respectiva tela estiver aberta.
-- O botão 🚪 solicita confirmação, encerra a sessão no Apps Script e retorna à tela de login.
-- O avatar ao lado da saudação abre Meu Perfil.
-- O menu fecha ao escolher uma seção, tocar fora, usar o X ou pressionar Esc.
-- Ao sair e entrar com outra conta, o app sempre volta para a tela inicial.
-- Cache do Service Worker atualizado para v1.7.8.
+NOVIDADE — CALENDÁRIO DE ANIVERSARIANTES
+- A área Aniversariantes agora mostra um calendário mensal com navegação entre os meses.
+- Os dias com aniversários ficam destacados no calendário.
+- Ao tocar em um dia marcado, a lista abaixo mostra somente os aniversariantes daquela data. O botão "Ver todos" limpa o filtro.
+- Os cartões exibem iniciais, nome, equipe e dia/mês. Quem faz aniversário hoje recebe destaque especial.
+- A página inicial continua mostrando uma faixa compacta com os aniversariantes do mês atual.
+- O backend envia para esta área somente nome, equipe e dia/mês; não envia o ano de nascimento.
 
-INSTALAÇÃO
-1. Extraia este ZIP.
-2. Envie todos os arquivos extraídos para a raiz do repositório APP_COLABORADOR_360 no GitHub, substituindo os anteriores.
-3. Faça Commit changes e aguarde o GitHub Pages publicar a atualização.
-4. Feche e abra novamente o app. Se estiver instalado como PWA e continuar mostrando a versão antiga, feche-o completamente e abra novamente com internet ativa.
+ATUALIZAÇÃO DO APPS SCRIPT
+1. Abra o projeto Apps Script vinculado à planilha do APP DO COLABORADOR.
+2. Substitua todo o conteúdo de Code.gs pelo arquivo Code.gs_APP_COLABORADOR_360_v1.7.9.gs.
+3. Salve o projeto.
+4. No seletor de funções, execute configurarAppColaborador() uma vez. A rotina acrescenta a coluna ANIVERSARIO ao final da aba COLABORADORES e cadastra os aniversários identificados com segurança na lista enviada. Valores que já existirem não serão substituídos. Senhas não serão redefinidas.
+5. Abra Implantar → Gerenciar implantações → Editar → Nova versão → Implantar. Mantenha a mesma configuração de acesso e a mesma URL /exec já cadastrada no app.
+6. Não execute configurarSenhasIniciaisColaboradores() nem outras rotinas de redefinição de senha. Não é necessário executar novamente a autorização de fotos.
 
-BACKEND
-Esta atualização é somente do frontend. Não é necessário alterar o Google Apps Script nem a planilha.
+ATUALIZAÇÃO DO GITHUB PAGES
+1. Extraia o arquivo GITHUB_PAGES_APP_COLABORADOR_360_v1.7.9.zip.
+2. Envie todos os arquivos extraídos para a raiz do repositório APP_COLABORADOR_360, substituindo os arquivos anteriores.
+3. Faça o Commit changes e aguarde a publicação do GitHub Pages.
+4. Feche o aplicativo e abra novamente com internet ativa. Se estiver instalado como PWA e ainda aparecer a versão antiga, feche-o completamente e abra novamente.
 
+CADASTRO DAS DATAS
+- O novo campo ANIVERSARIO guarda somente DD/MM, separado da data completa de nascimento.
+- A configuração inicial cadastra automaticamente 22 datas que puderam ser associadas sem ambiguidade aos colaboradores já existentes.
+- Roberto ficou pendente porque existem dois cadastros possíveis com esse primeiro nome. Verônica ficou pendente porque não aparece na base de colaboradores disponível nesta versão.
+- A administração pode completar ou corrigir qualquer aniversário em Administração → Colaboradores → Editar → Aniversário (dia/mês).
+- Quando o próprio colaborador informa a data completa no perfil, o dia/mês é sincronizado automaticamente com ANIVERSARIO.
+- Se a data não estiver cadastrada, a pessoa não aparecerá no calendário.
 
-VERSÃO 1.7.8 — PERFIL PESSOAL
-- O colaborador pode editar foto, data de nascimento, e-mail, telefone, CPF e tipo sanguíneo.
-- Os dados ficam na aba COLABORADORES nas colunas novas TELEFONE, TIPO_SANGUINEO e FOTO_ID (acrescentadas ao final).
-- A foto fica em uma pasta privada do Google Drive e é entregue somente ao usuário autenticado no próprio perfil. Não compartilhar a pasta publicamente.
-- Depois de substituir o Code.gs, execute configurarAppColaborador() para acrescentar as colunas e autorizarFotosPerfilColaborador() uma vez para autorizar o armazenamento privado das fotos.
-- Reimplante o Apps Script como nova versão e atualize o frontend no GitHub Pages. Não execute rotinas de redefinição de senha.
+SEGURANÇA
+- O calendário apresenta apenas o nome, a equipe e o dia/mês do aniversário.
+- A data completa de nascimento permanece restrita ao perfil individual e às rotinas administrativas autorizadas.
+- ANIVERSARIO é acrescentado como nova coluna no final da aba COLABORADORES, sem deslocar os campos existentes.
+- O ano completo de nascimento, CPF, telefone, tipo sanguíneo e foto privada não são enviados para a listagem geral de aniversariantes.
+- Não envie Code.gs nem planilhas com dados pessoais para o repositório GitHub público.
