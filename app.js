@@ -607,7 +607,6 @@ function collectScheduleEditor() {
 function parseWhatsAppSchedule(text) {
   const lines = String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const result = [];
-  let pendingTeam = '';
   let current = null;
   const flush = () => {
     if (current && current.destinos.length) result.push(current);
@@ -616,38 +615,47 @@ function parseWhatsAppSchedule(text) {
   for (const raw of lines) {
     const cleaned = raw.replace(/^\*+|\*+$/g, '').replace(/^_+|_+$/g, '').trim();
     if (!cleaned) continue;
+    // Cabeçalho geral da mensagem, por exemplo: "Atividades Quarta-feira — 09/12".
     if (/^(atividades|programa[cç][aã]o|bom dia|boa tarde|boa noite)\b/i.test(cleaned)) continue;
+
+    // Veículo pode vir em uma linha simples, sem negrito: "veiculo - Mobi".
+    const vehicle = cleaned.match(/^ve[ií]culo\s*[-:]\s*(.+)$/i);
+    if (vehicle) {
+      if (!current) current = {equipe:'', veiculo:'', colaboradores:'', destinos:[], observacoes:'', auvoUrl:''};
+      current.veiculo = vehicle[1].trim();
+      continue;
+    }
+
     const bullet = cleaned.match(/^(?:[-–—•▪]\s*)(.+)$/);
     if (bullet) {
-      if (!current && pendingTeam) {
-        current = {equipe:pendingTeam, veiculo:'', colaboradores:pendingTeam, destinos:[], observacoes:'', auvoUrl:''};
-        pendingTeam = '';
-      }
       if (!current) continue;
       const destinationText = bullet[1].trim();
       const split = destinationText.match(/^(.+?)\s+-\s+(.+)$/);
-      const suffixLooksLikeNote = split && /^(?:\d|vistoria|vistorias|melhoria|melhorias|atendimento|atendimentos|manutenc[aã]o|instala[cç][aã]o|reparo|devolu[cç][aã]o|retorno|revis[aã]o|or[cç]amento|visita)\b/i.test(split[2].trim());
+      const suffixLooksLikeNote = split && /^(?:\d+|vistoria|vistorias|melhoria|melhorias|atendimento|atendimentos|manuten[cç][aã]o|instala[cç][aã]o|reparo|devolu[cç][aã]o|retorno|revis[aã]o|or[cç]amento|visita)\b/i.test(split[2].trim());
       current.destinos.push(suffixLooksLikeNote
         ? {local:split[1].trim(), detalhes:split[2].trim()}
         : {local:destinationText, detalhes:''});
       continue;
     }
-    // O formato atual usa a primeira linha em negrito para a equipe e,
-    // quando existir uma segunda linha em negrito, ela representa o veículo.
-    const isBold = /^\*+.+\*+$/.test(raw) || /^_.+_$/.test(raw);
-    if (isBold) {
-      const heading = cleaned;
-      if (current && current.destinos.length) flush();
-      if (!pendingTeam) {
-        pendingTeam = heading;
-      } else if (!current) {
-        current = {equipe:pendingTeam, veiculo:heading, colaboradores:pendingTeam, destinos:[], observacoes:'', auvoUrl:''};
-        pendingTeam = '';
-      }
+
+    // Qualquer linha simples restante identifica a equipe (nome ou apelidos).
+    if (current && current.destinos.length) flush();
+    if (!current) {
+      current = {
+        equipe:cleaned,
+        veiculo:'',
+        colaboradores:cleaned,
+        destinos:[],
+        observacoes:'',
+        auvoUrl:''
+      };
+    } else if (!current.equipe) {
+      current.equipe = cleaned;
+      current.colaboradores = cleaned;
     }
   }
   flush();
-  return result;
+  return result.filter(x => x.equipe && x.destinos.length);
 }
 
 function parseDateFromWhatsApp(text) {

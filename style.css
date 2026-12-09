@@ -218,3 +218,21 @@ body.menu-open{overflow:hidden}
 @media(max-width:360px){.birthday-calendar-card{padding:12px}.birthday-calendar-grid{gap:3px}.birthday-calendar-day{height:43px;border-radius:9px}.birthday-calendar-blank{height:43px}.birthday-profile-card{gap:9px;padding:10px}.birthday-profile-avatar{width:42px;height:42px;flex-basis:42px}.birthday-upcoming,.birthday-profile-card .birthday-today{font-size:8px;padding:4px 6px}}
 
 .birthday-people-heading .text-button{color:var(--blue2)}
+
+
+/* v1.7.11 — menu inferior alinhado ao cabeçalho azul */
+.bottom-nav{
+  background:#123f7b !important;
+  border-top:1px solid rgba(255,255,255,.16) !important;
+  box-shadow:0 -5px 18px rgba(5,31,66,.22) !important;
+}
+.bottom-nav button{
+  color:rgba(255,255,255,.86) !important;
+  background:transparent !important;
+}
+.bottom-nav button small{color:inherit !important}
+.bottom-nav button.active{
+  color:#fff !important;
+  background:rgba(255,255,255,.16) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);
+}

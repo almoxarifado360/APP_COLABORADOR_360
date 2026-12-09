@@ -1,0 +1,24 @@
+APP DO COLABORADOR 360 — VERSÃO 1.7.11
+
+ALTERAÇÕES
+- Menu inferior agora usa o mesmo azul do cabeçalho (#123f7b), com texto/ícones claros e estado ativo em azul translúcido.
+- Importador de programação diária aceita equipes em texto simples (sem negrito) e linha de veículo no formato "veiculo - Mobi".
+- Mantém os destinos com hífen e reconhece complementos como "Mirataia - 4718" e "TrensRJ - Vistorias/Melhorias/Atendimentos".
+- A data DD/MM da mensagem continua sendo usada para preencher a data da programação.
+
+TESTE COM A MENSAGEM DE 09/12
+- Betinho/Dudu — TrensRJ — Vistorias/Melhorias/Atendimentos
+- Victor/Matheus — Mobi — Guanabara — Vistorias/Melhorias/Atendimentos
+- Bigode/Fabio — Strada LRG — Lockeybox Immo — Mirataia (detalhe: 4718)
+- Nilson/Roberto — Strada LQK — Elegance (detalhe: 4717) — Raion Humaitá — Boboca Bar
+- Leandro — EcoSport — Ed. Jardim do Alto — Luiz Fabbri — Beach Point - Kawoa
+- Wallace/Claudio — Strada RIY — MRS Barra do Paraí (Atac Fire)
+
+IMPORTANTE
+O importador apenas preenche o formulário administrativo. Revise equipe, veículo e destinos antes de clicar em Publicar.
+A programação não é publicada automaticamente.
+O backend desta versão também reconhece a coluna APELIDOS na aba COLABORADORES.
+A coluna APELIDOS deve ficar imediatamente após NOME, conforme a planilha enviada.
+O vínculo "Minha Equipe" considera tanto o nome cadastrado quanto os apelidos.
+Ao editar um colaborador pelo painel, o apelido já preenchido na planilha é preservado.
+Atualize Code.gs e implante como nova versão. Não execute configurarAppColaborador() nem rotinas de senha.
