@@ -1,17 +1,17 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.16
+APP DO COLABORADOR 360 — VERSÃO 1.7.17
 
-ATUALIZAÇÃO SOMENTE DO FRONTEND (GITHUB PAGES)
-- O banner de campanha aparece como a arte completa na página inicial.
-- A página Campanhas mostra a arte sem corte, título, texto integral, período e link externo.
-- Links compartilhados do Google Drive são convertidos automaticamente para visualização da imagem.
-- A arte Dezembro Lilás está incluída localmente como alternativa para o banner já cadastrado.
-- O formulário Admin → Campanhas explica como compartilhar imagens do Drive.
+AJUSTES NA TELA INICIAL
+1. Aniversariantes: os cartões da Home ficam em uma única coluna, um abaixo do outro, ocupando toda a largura disponível. A rolagem horizontal foi removida.
+2. Programação de hoje: cada cartão de equipe passa a ter contorno azul institucional #123f7b, mantendo o destaque adicional da Minha Equipe.
+3. Os atalhos e botões da Home mantêm os contornos azuis já existentes.
 
 INSTALAÇÃO
-1. Envie todos os arquivos deste ZIP para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos anteriores.
-2. Inclua a pasta campanhas/dezembro-lilas.webp.
-3. Faça Commit changes.
-4. Feche completamente o aplicativo instalado e abra novamente com internet ativa.
+- Esta atualização altera somente o frontend.
+- Não é necessário atualizar o Apps Script nem executar funções de configuração.
+- Extraia o ZIP e envie os arquivos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos anteriores.
+- Faça o Commit changes.
+- Feche completamente o aplicativo instalado e abra novamente com internet ativa para carregar o novo service worker/cache v1.7.17.
 
-O Code.gs 1.7.13 é compatível. Não precisa alterar o Apps Script nesta atualização.
-Leia INSTALACAO_APP_COLABORADOR_360_v1.7.16.txt para mais detalhes.
+PRESERVAÇÃO
+- Não altera dados da planilha, programação publicada, banco de horas, aniversários, senhas ou perfis.
+- Não altera o fluxo de cadastro de equipes e tarefas nem os links individuais do AUVO.
