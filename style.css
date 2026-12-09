@@ -406,3 +406,22 @@ body.menu-open{overflow:hidden}
   border:2px solid #1682d4;
   box-shadow:0 5px 16px rgba(11,87,208,.13);
 }
+
+
+/* v1.7.18 — Home: comunicados em destaque logo abaixo do banco de horas */
+#homeCommunicationsSection{margin-top:2px;margin-bottom:22px}
+#homeCommunications .notice-card{
+  background:#ffdf55;
+  border:2px solid #123f7b;
+  border-radius:16px;
+  box-shadow:0 4px 12px rgba(18,63,123,.12);
+}
+#homeCommunications .notice-icon{
+  background:#123f7b;
+  color:#fff;
+}
+#homeCommunications .notice-copy h3,
+#homeCommunications .notice-copy p,
+#homeCommunications .notice-meta{color:#111827}
+#homeCommunications .notice-meta{opacity:.82}
+#homeCommunications .notice-read{color:#123f7b}

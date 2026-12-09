@@ -1,0 +1,18 @@
+APP DO COLABORADOR 360 — VERSÃO 1.7.18
+
+ALTERAÇÕES NA HOME
+- A seção “Últimos comunicados” foi movida para logo abaixo do Banco de Horas.
+- Os cartões de comunicados na Home agora têm fundo amarelo, contorno azul #123f7b e texto preto.
+- A formatação amarela é aplicada somente aos comunicados resumidos da Home; a página completa de Comunicados mantém o visual normal.
+- Campanhas, aniversariantes, programação diária, links AUVO e demais recursos foram preservados.
+
+INSTALAÇÃO
+1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.18.zip.
+2. Envie todo o conteúdo extraído para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos anteriores.
+3. Faça Commit changes.
+4. Feche completamente o aplicativo instalado e abra novamente conectado à internet. O service worker/cache foi atualizado para v1.7.18.
+
+NÃO É NECESSÁRIO
+- Alterar o Code.gs ou fazer nova implantação do Apps Script.
+- Alterar qualquer dado da planilha.
+- Executar configurarAppColaborador() ou redefinir senhas.

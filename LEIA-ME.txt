@@ -1,4 +1,4 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.17
+APP DO COLABORADOR 360 — VERSÃO 1.7.18
 
 AJUSTES NA TELA INICIAL
 1. Aniversariantes: os cartões da Home ficam em uma única coluna, um abaixo do outro, ocupando toda a largura disponível. A rolagem horizontal foi removida.
@@ -10,7 +10,7 @@ INSTALAÇÃO
 - Não é necessário atualizar o Apps Script nem executar funções de configuração.
 - Extraia o ZIP e envie os arquivos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos anteriores.
 - Faça o Commit changes.
-- Feche completamente o aplicativo instalado e abra novamente com internet ativa para carregar o novo service worker/cache v1.7.17.
+- Feche completamente o aplicativo instalado e abra novamente com internet ativa para carregar o novo service worker/cache v1.7.18.
 
 PRESERVAÇÃO
 - Não altera dados da planilha, programação publicada, banco de horas, aniversários, senhas ou perfis.
