@@ -246,22 +246,8 @@
 
         <div id="admin-schedule" class="admin-panel active">
           <div class="panel-card">
-            <div class="form-title-row"><div><h2>Publicar programação</h2><p class="muted">Cadastre uma equipe, o veículo e os locais de atendimento do dia.</p></div></div>
+            <div class="form-title-row"><div><h2>Publicar programação</h2><p class="muted">Monte a programação diretamente no aplicativo: identifique cada grupo, selecione os colaboradores, informe o veículo e cadastre cada atendimento com seu próprio link do AUVO.</p></div></div>
             <label>Data da programação<input type="date" id="adminScheduleDate"></label>
-            <div class="paste-box">
-              <label for="whatsappScheduleText">Colar programação do WhatsApp</label>
-              <textarea id="whatsappScheduleText" rows="7" placeholder="Cole aqui a mensagem do Leonardo. Ex.:
-*Atividades Quinta-feira — 03/11*
-
-*Betinho/Dudu*
-- TrensRJ - Vistorias/Melhorias/Atendimentos
-
-*Victor/Matheus*
-*Mobi*
-- Guanabara - Vistorias/Melhorias/Atendimentos"></textarea>
-              <p class="form-help">O app identifica equipe, veículo (quando estiver em uma linha em negrito) e destinos. Confira a prévia antes de publicar.</p>
-              <button class="btn btn-secondary" type="button" id="parseWhatsAppButton">Interpretar mensagem e preencher equipes</button>
-            </div>
             <div id="scheduleEditor" class="schedule-editor"></div>
             <div class="button-row"><button class="btn btn-secondary" id="addTeamSchedule">+ Adicionar equipe</button><button class="btn btn-primary" id="publishSchedule">Publicar programação</button></div>
           </div>

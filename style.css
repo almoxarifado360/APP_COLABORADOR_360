@@ -264,3 +264,7 @@ body.menu-open{overflow:hidden}
 .remove-destination{width:28px;height:28px;border:0;border-radius:8px;background:#fff0f0;color:#b62e2e;font-weight:900}
 .destination-editor-wrap>.btn{width:100%;font-size:11px;padding:9px}
 @media(max-width:520px){.destination-edit-fields{grid-template-columns:1fr}.destination-edit-fields .wide{grid-column:auto}.destination-item{align-items:flex-start!important}.destination-auvo-button{margin-left:auto}}
+
+
+/* v1.7.14 — identificação do grupo separada dos colaboradores */
+.schedule-edit-card .field-hint{display:block;margin-top:4px;color:#71839a;font-size:10px;font-weight:600;line-height:1.4}

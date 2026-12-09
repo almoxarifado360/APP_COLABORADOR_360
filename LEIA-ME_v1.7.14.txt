@@ -1,0 +1,31 @@
+APP DO COLABORADOR 360 — VERSÃO 1.7.14
+
+ALTERAÇÕES NA PROGRAMAÇÃO DIÁRIA
+- O cadastro agora é feito diretamente no aplicativo; removido o bloco de importação/colagem do WhatsApp.
+- Equipe / grupo deve ser um nome operacional, por exemplo: Equipe 1 ou Grupo A. Não usar os nomes dos funcionários nesse campo.
+- Colaboradores (nomes ou apelidos) recebe os nomes/apelidos, por exemplo: Betinho / Dudu ou Bigode / Fabio.
+- Veículo continua separado.
+- Cada local/tarefa tem seu próprio campo de link AUVO, para abrir o atendimento certo.
+- No app dos colaboradores, o título do cartão é o grupo (Equipe 1/Grupo A) e o campo de pessoas mostra os colaboradores.
+- A identificação de Minha Equipe continua usando os nomes completos/primeiros nomes/apelidos dos colaboradores. Os apelidos são lidos da coluna APELIDOS da aba COLABORADORES.
+- Rodapé azul e links AUVO individuais por tarefa são preservados.
+
+INSTALAÇÃO
+1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.14.zip.
+2. Envie todos os arquivos extraídos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os anteriores.
+3. Faça Commit changes.
+4. Feche completamente o aplicativo instalado e abra novamente com internet. O service worker usa um novo cache v1.7.14.
+
+APPS SCRIPT
+Não é necessário alterar o Code.gs se a versão 1.7.13 já estiver implantada. Ela já grava o nome do grupo separado dos colaboradores e já suporta link AUVO dentro de cada destino.
+Se o backend implantado ainda for anterior à 1.7.13, atualize primeiro para Code.gs v1.7.13 e faça uma nova implantação.
+
+EXEMPLO DE CADASTRO
+Equipe / grupo: Equipe 1
+Colaboradores: Betinho / Dudu
+Veículo: (selecionar o veículo usado)
+Local / tarefa: TrensRJ
+Detalhe / atividade: Vistorias / Melhorias / Atendimentos
+Link desta tarefa no AUVO: (URL específica do atendimento)
+
+Não há importação nem publicação automática: revise os dados e clique em Publicar programação.

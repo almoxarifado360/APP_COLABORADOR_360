@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.13 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.14 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -597,9 +597,9 @@ function addScheduleEditorCard(data={}) {
   card.innerHTML=`<div class="schedule-edit-head"><strong>Equipe / programação</strong><button type="button" class="remove-team">Remover equipe</button></div>
     <input type="hidden" data-field="id" value="${esc(data.ID||'')}">
     <div class="schedule-edit-grid">
-      <label>Equipe / grupo<input data-field="equipe" list="teamOptions" value="${esc(data.EQUIPE||'')}" placeholder="Ex.: Betinho / Dudu" required></label>
-      <label>Veículo<input data-field="veiculo" list="vehicleOptions" value="${esc(data.VEICULO||'')}" placeholder="Ex.: Strada LRG"></label>
-      <label class="wide">Colaboradores<input data-field="colaboradores" value="${esc(data.COLABORADORES||'')}" placeholder="Nomes separados por /"></label>
+      <label>Equipe / grupo<input data-field="equipe" list="teamOptions" value="${esc(data.EQUIPE||'')}" placeholder="Ex.: Equipe 1 ou Grupo A" required><small class="field-hint">Use um identificador do grupo. Não coloque os nomes dos funcionários neste campo.</small></label>
+      <label>Veículo<input data-field="veiculo" list="vehicleOptions" value="${esc(data.VEICULO||'')}" placeholder="Ex.: Mobi, Strada LRG ou EcoSport"></label>
+      <label class="wide">Colaboradores (nomes ou apelidos)<input data-field="colaboradores" value="${esc(data.COLABORADORES||'')}" placeholder="Ex.: Betinho / Dudu ou Bigode / Fabio"><small class="field-hint">Informe os nomes ou apelidos cadastrados na planilha, separados por /.</small></label>
       <div class="wide destination-editor-wrap"><div class="destination-editor-title"><strong>Locais / tarefas e links do AUVO</strong><small>Cadastre um destino por linha. Cada tarefa pode ter um link próprio.</small></div><div class="destination-editor" data-destinations-editor></div><button type="button" class="btn btn-secondary add-destination">+ Adicionar local / tarefa</button></div>
       <label class="wide">Observações gerais<textarea data-field="observacoes" placeholder="Orientações para a equipe">${esc(data.OBSERVACOES||'')}</textarea></label>
     </div>`;
@@ -636,88 +636,6 @@ function collectScheduleEditor() {
     }).filter(d=>d.local);
     return {id:read('id'),equipe:read('equipe'),veiculo:read('veiculo'),colaboradores:read('colaboradores'),destinos,observacoes:read('observacoes')};
   }).filter(x=>x.equipe);
-}
-
-function parseWhatsAppSchedule(text) {
-  const lines = String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
-  const result = [];
-  let current = null;
-  const flush = () => {
-    if (current && current.equipe && current.destinos.length) result.push(current);
-    current = null;
-  };
-  const cleanLine = value => String(value || '').replace(/^\*+|\*+$/g, '').replace(/^_+|_+$/g, '').trim();
-
-  for (const raw of lines) {
-    let line = cleanLine(raw);
-    if (!line) continue;
-
-    // Ignora o cabeçalho da mensagem sem perder a data, que é lida separadamente.
-    if (/^(atividades|programa[cç][aã]o|bom dia|boa tarde|boa noite)\b/i.test(line)) continue;
-
-    // Aceita linhas com ou sem asteriscos e variações de acento/pontuação.
-    line = line.replace(/^[-–—•▪]\s*/, '').trim();
-    const vehicle = line.match(/^ve[ií]culo\s*[-:]\s*(.+)$/i);
-    if (vehicle) {
-      if (!current) current = {equipe:'', veiculo:'', colaboradores:'', destinos:[], observacoes:'', auvoUrl:''};
-      current.veiculo = vehicle[1].trim();
-      continue;
-    }
-
-    const isBullet = /^(?:[-–—•▪]\s*)/.test(cleanLine(raw));
-    if (isBullet) {
-      if (!current) continue;
-      const destinationText = line.trim();
-      const split = destinationText.match(/^(.+?)\s+-\s+(.+)$/);
-      const detail = split ? split[2].trim() : '';
-      const isServiceDetail = /^(?:\d{3,}|vistorias?|melhorias?|atendimentos?|manuten[cç][aã]o|instala[cç][aã]o|reparos?|revis[aã]o|or[cç]amento|visita)\b/i.test(detail);
-      current.destinos.push(split && isServiceDetail
-        ? {local:split[1].trim(), detalhes:detail}
-        : {local:destinationText, detalhes:''});
-      continue;
-    }
-
-    // Cada linha simples, sem marcador, inicia uma nova equipe.
-    flush();
-    current = {
-      equipe:line,
-      veiculo:'',
-      colaboradores:line,
-      destinos:[],
-      observacoes:'',
-      auvoUrl:''
-    };
-  }
-  flush();
-  return result;
-}
-
-function parseDateFromWhatsApp(text) {
-  const match = String(text || '').match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
-  if (!match) return '';
-  const nowYear = Number(todayISO().slice(0,4));
-  let year = match[3] ? Number(match[3]) : nowYear;
-  if (year < 100) year += 2000;
-  const day = Number(match[1]), month = Number(match[2]);
-  const date = new Date(year, month-1, day, 12);
-  if (date.getFullYear() !== year || date.getMonth() !== month-1 || date.getDate() !== day) return '';
-  return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-}
-
-function importWhatsAppSchedule() {
-  const text = $('#whatsappScheduleText').value.trim();
-  if (!text) { showToast('Cole primeiro a mensagem da programação.'); return; }
-  const parsed = parseWhatsAppSchedule(text);
-  if (!parsed.length) {
-    showToast('Não consegui identificar as equipes. Use o padrão: *Nome da equipe*, veículo em negrito (opcional) e destinos com hífen.');
-    return;
-  }
-  if ($$('.schedule-edit-card').length && !confirm('Substituir o formulário atual pelos dados identificados na mensagem?')) return;
-  const dateFromMessage = parseDateFromWhatsApp(text);
-  if (dateFromMessage) $('#adminScheduleDate').value = dateFromMessage;
-  $('#scheduleEditor').innerHTML = '';
-  parsed.forEach(item => addScheduleEditorCard(item));
-  showToast(`${parsed.length} equipe(s) identificada(s). Confira os veículos e destinos antes de publicar.`);
 }
 
 async function publishSchedule() {
@@ -894,7 +812,6 @@ $('#adminScheduleDate').value=todayISO();
 $('#adminScheduleDate').addEventListener('change',loadAdminData);
 $('#addTeamSchedule').addEventListener('click',()=>addScheduleEditorCard());
 $('#publishSchedule').addEventListener('click',publishSchedule);
-$('#parseWhatsAppButton').addEventListener('click',importWhatsAppSchedule);
 $('#adminTabs').addEventListener('click',event=>{const b=event.target.closest('[data-admin-tab]');if(b)setAdminTab(b.dataset.adminTab);});
 $('#communicationAudience').addEventListener('change',event=>{
   $('#communicationTeamField').classList.toggle('hidden',event.target.value!=='EQUIPE');
