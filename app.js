@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.12 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.13 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -324,18 +324,34 @@ function renderScheduleCards(programs, host) {
   if (!programs || !programs.length) {
     host.innerHTML = '<div class="empty-state">Nenhuma programação publicada para esta data.</div>'; return;
   }
-  host.innerHTML = programs.map(p => scheduleCardHtml(p)).join('');
+  host.innerHTML = programs.map(p => scheduleCardHtml(p)).join('') + scheduleReminderHtml();
 }
 function scheduleCardHtml(p) {
-  const destinations = (p.DESTINOS || []).map(d => `<li><strong>${esc(d.local)}</strong>${d.detalhes?`<span class="destination-detail">${esc(d.detalhes)}</span>`:''}</li>`).join('');
-  const url = p.AUVO_URL && /^https:\/\//i.test(p.AUVO_URL) ? p.AUVO_URL : (state.initial && state.initial.auvoUrl || 'https://app.auvo.com.br');
+  const list = Array.isArray(p.DESTINOS) ? p.DESTINOS : [];
+  const destinations = list.map((d,index) => {
+    const local = typeof d === 'string' ? d : (d.local || d.LOCAL || '');
+    const details = typeof d === 'string' ? '' : (d.detalhes || d.DETALHES || '');
+    // Compatibility: a legacy team-level URL is only safe to reuse when
+    // that programming has exactly one destination. Never duplicate it.
+    const taskUrl = typeof d === 'object' && (d.auvoUrl || d.AUVO_URL || d.linkAuvo || d.LINK_AUVO)
+      ? (d.auvoUrl || d.AUVO_URL || d.linkAuvo || d.LINK_AUVO)
+      : (list.length === 1 ? p.AUVO_URL : '');
+    const validUrl = /^https:\/\//i.test(String(taskUrl || '')) ? String(taskUrl) : '';
+    return `<li class="destination-item">
+      <div class="destination-copy"><strong>${esc(local)}</strong>${details?`<span class="destination-detail">${esc(details)}</span>`:''}</div>
+      ${validUrl ? `<button type="button" class="auvo-button destination-auvo-button" data-auvo="${esc(validUrl)}">🔗 Link AUVO</button>` : '<span class="destination-no-link">Link AUVO não informado</span>'}
+    </li>`;
+  }).join('');
   return `<article class="team-card ${p.minhaEquipe?'mine':''}">
     <div class="team-card-head"><div><div class="team-name">${esc(p.EQUIPE || 'Equipe')}</div><div class="team-meta"><span class="meta-pill">👥 ${esc(p.COLABORADORES || p.EQUIPE || 'Equipe')}</span><span class="meta-pill">🚙 ${esc(p.VEICULO || 'Veículo não informado')}</span></div></div>${p.minhaEquipe?'<span class="mine-badge">MINHA EQUIPE</span>':''}</div>
     <ul class="destination-list">${destinations}</ul>
     ${p.OBSERVACOES?`<div class="team-observation">📝 ${esc(p.OBSERVACOES)}</div>`:''}
-    <div class="team-actions"><button class="auvo-button" data-auvo="${esc(url)}">↗ Consultar tarefa no AUVO</button></div>
   </article>`;
 }
+function scheduleReminderHtml() {
+  return `<aside class="schedule-reminder"><strong>📲 Não esqueça de consultar suas tarefas no AUVO!</strong><p>Registre o check-in ao iniciar cada atendimento e o check-out ao finalizar. Mantenha suas atividades atualizadas no aplicativo AUVO.</p></aside>`;
+}
+
 function renderNotices(items, host) {
   if (!items || !items.length) { host.innerHTML='<div class="empty-state">Nenhum comunicado disponível.</div>'; return; }
   host.innerHTML = items.map(n=>`<article class="notice-card"><div class="notice-icon">${noticeIcon(n.CATEGORIA)}</div><div class="notice-copy"><h3>${esc(n.TITULO)}</h3><p>${esc(n.TEXTO)}</p><div class="notice-meta">${esc(n.CATEGORIA || 'Comunicado')} · publicado em ${formatDate(n.DATA_INICIO)}</div></div><button class="notice-read" data-read="${esc(n.ID)}" aria-label="Confirmar leitura">✓</button></article>`).join('');
@@ -530,7 +546,7 @@ async function loadSchedule(date) {
     if(!result.sucesso)throw new Error(result.erro||'Não foi possível consultar a programação.');
     let items=result.programacoes||[];
     if(state.scheduleScope==='mine')items=items.filter(p=>p.minhaEquipe);
-    if(items.length)host.innerHTML=items.map(scheduleCardHtml).join('');
+    if(items.length)host.innerHTML=items.map(scheduleCardHtml).join('') + scheduleReminderHtml();
     else host.innerHTML='<div class="empty-state">Nenhuma programação encontrada para esta data e filtro.</div>';
   } catch(err) { host.innerHTML=`<div class="empty-state">${esc(err.message)}</div>`; }
 }
@@ -577,33 +593,51 @@ function renderAdminSchedule(programs) {
 function addScheduleEditorCard(data={}) {
   const host=$('#scheduleEditor'), card=document.createElement('div');
   card.className='schedule-edit-card';
-  const destinations=(data.DESTINOS||[]).map(d=>d.detalhes?`${d.local} | ${d.detalhes}`:d.local).join('\n');
   card.dataset.scheduleId = data.ID || '';
-  card.innerHTML=`<div class="schedule-edit-head"><strong>Equipe / programação</strong><button type="button" class="remove-team">Remover</button></div>
+  card.innerHTML=`<div class="schedule-edit-head"><strong>Equipe / programação</strong><button type="button" class="remove-team">Remover equipe</button></div>
     <input type="hidden" data-field="id" value="${esc(data.ID||'')}">
     <div class="schedule-edit-grid">
       <label>Equipe / grupo<input data-field="equipe" list="teamOptions" value="${esc(data.EQUIPE||'')}" placeholder="Ex.: Betinho / Dudu" required></label>
       <label>Veículo<input data-field="veiculo" list="vehicleOptions" value="${esc(data.VEICULO||'')}" placeholder="Ex.: Strada LRG"></label>
       <label class="wide">Colaboradores<input data-field="colaboradores" value="${esc(data.COLABORADORES||'')}" placeholder="Nomes separados por /"></label>
-      <label class="wide">Destinos (um por linha; use | para observação)<textarea data-field="destinos" placeholder="Cond. Praia do Flamengo\nCond. Formidable | vistoria" required>${esc(destinations)}</textarea></label>
+      <div class="wide destination-editor-wrap"><div class="destination-editor-title"><strong>Locais / tarefas e links do AUVO</strong><small>Cadastre um destino por linha. Cada tarefa pode ter um link próprio.</small></div><div class="destination-editor" data-destinations-editor></div><button type="button" class="btn btn-secondary add-destination">+ Adicionar local / tarefa</button></div>
       <label class="wide">Observações gerais<textarea data-field="observacoes" placeholder="Orientações para a equipe">${esc(data.OBSERVACOES||'')}</textarea></label>
-      <label class="wide">Link específico do AUVO (opcional)<input data-field="auvoUrl" type="url" value="${esc(data.AUVO_URL||'')}" placeholder="https://app.auvo.com.br"></label>
     </div>`;
+  const editor=card.querySelector('[data-destinations-editor]');
+  const initial=Array.isArray(data.DESTINOS)?data.DESTINOS:[];
+  if(initial.length) initial.forEach(d=>addDestinationEditorRow(editor,d));
+  else addDestinationEditorRow(editor,{});
+  card.querySelector('.add-destination').addEventListener('click',()=>addDestinationEditorRow(editor,{}));
   card.querySelector('.remove-team').addEventListener('click',()=>{card.remove(); if(!host.children.length)addScheduleEditorCard();});
   host.appendChild(card);
   return card;
 }
-function parseDestinations(text) {
-  return String(text||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map(line=>{
-    const parts=line.split('|'); return {local:parts[0].trim(),detalhes:parts.slice(1).join('|').trim()};
-  }).filter(d=>d.local);
+function addDestinationEditorRow(host,destination={}) {
+  const row=document.createElement('div');
+  row.className='destination-edit-row';
+  const local=typeof destination==='string'?destination:(destination.local||destination.LOCAL||'');
+  const details=typeof destination==='string'?'':(destination.detalhes||destination.DETALHES||'');
+  const url=typeof destination==='string'?'':(destination.auvoUrl||destination.AUVO_URL||destination.linkAuvo||destination.LINK_AUVO||'');
+  row.innerHTML=`<div class="destination-edit-fields">
+    <label>Local / tarefa<input data-dest-field="local" value="${esc(local)}" placeholder="Ex.: Lockeybox Immo" required></label>
+    <label>Detalhe / atividade<input data-dest-field="detalhes" value="${esc(details)}" placeholder="Ex.: vistoria, OS 4718"></label>
+    <label class="wide">Link desta tarefa no AUVO<input data-dest-field="auvoUrl" type="url" value="${esc(url)}" placeholder="Cole aqui o link específico desta tarefa"></label>
+  </div><button type="button" class="remove-destination" aria-label="Remover local">✕</button>`;
+  row.querySelector('.remove-destination').addEventListener('click',()=>row.remove());
+  host.appendChild(row);
+  return row;
 }
 function collectScheduleEditor() {
   return $$('.schedule-edit-card').map(card=>{
     const read=field=>card.querySelector(`[data-field="${field}"]`)?.value.trim()||'';
-    return {id:read('id'),equipe:read('equipe'),veiculo:read('veiculo'),colaboradores:read('colaboradores'),destinos:parseDestinations(read('destinos')),observacoes:read('observacoes'),auvoUrl:read('auvoUrl')};
+    const destinos=$$('.destination-edit-row',card).map(row=>{
+      const readDest=field=>row.querySelector(`[data-dest-field="${field}"]`)?.value.trim()||'';
+      return {local:readDest('local'),detalhes:readDest('detalhes'),auvoUrl:readDest('auvoUrl')};
+    }).filter(d=>d.local);
+    return {id:read('id'),equipe:read('equipe'),veiculo:read('veiculo'),colaboradores:read('colaboradores'),destinos,observacoes:read('observacoes')};
   }).filter(x=>x.equipe);
 }
+
 function parseWhatsAppSchedule(text) {
   const lines = String(text || '').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
   const result = [];
@@ -692,6 +726,8 @@ async function publishSchedule() {
   if(!items.length){showToast('Adicione pelo menos uma equipe.');return;}
   const invalid=items.find(x=>!x.destinos.length);
   if(invalid){showToast(`Inclua pelo menos um destino para ${invalid.equipe}.`);return;}
+  const badLink=items.flatMap(x=>x.destinos.map(d=>({team:x.equipe,d}))).find(x=>x.d.auvoUrl && !/^https:\/\//i.test(x.d.auvoUrl));
+  if(badLink){showToast(`O link AUVO de ${badLink.d.local} precisa começar com https://.`);return;}
   try {
     const result=await apiPost({acao:'salvarProgramacoesLote',token:state.token,data:date,itens:items});
     if(!result.sucesso)throw new Error(result.erro||'Falha ao publicar.');

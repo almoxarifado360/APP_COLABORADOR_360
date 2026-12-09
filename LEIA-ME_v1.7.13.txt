@@ -1,0 +1,18 @@
+APP DO COLABORADOR 360 — FRONTEND v1.7.13
+
+MUDANÇAS
+- Cada local/tarefa publicado possui seu próprio botão 🔗 Link AUVO.
+- O link é preenchido no painel Admin, dentro de cada linha de local/tarefa. Não existe mais um único link geral para a equipe.
+- O cartão não duplica links entre destinos. Para programação antiga com uma única tarefa, o link geral anterior continua compatível; em equipes com várias tarefas, cada link deve ser cadastrado na tarefa correspondente.
+- Aviso fixo no final da programação lembra o colaborador de abrir o AUVO e marcar check-in/check-out.
+- O editor permite adicionar/remover locais e preencher detalhes e URL de cada um.
+
+COMO USAR
+1. Em Admin → Programação, selecione a data e crie/edite uma equipe.
+2. Em “Locais / tarefas e links do AUVO”, cadastre um local por cartão.
+3. Cole o link específico da tarefa AUVO no campo daquele local.
+4. Repita para cada tarefa da equipe e para as demais equipes.
+5. Clique em Publicar programação.
+6. Na tela dos colaboradores, cada tarefa terá seu próprio botão “Link AUVO”.
+
+O link deve ser HTTPS e apontar diretamente para a tarefa correspondente. Se o link não for preenchido, o app mostra “Link AUVO não informado” naquela tarefa.
