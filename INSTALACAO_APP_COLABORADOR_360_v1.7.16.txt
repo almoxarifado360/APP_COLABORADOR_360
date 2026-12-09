@@ -1,0 +1,21 @@
+APP DO COLABORADOR 360 — VERSÃO 1.7.16
+
+ALTERAÇÕES VISUAIS NA HOME
+1. Banco de horas: saldo aparece em destaque, com cor verde e selo “HORAS POSITIVAS” quando positivo, vermelho e “HORAS A COMPENSAR” quando negativo, azul quando zerado. O app continua exibindo o saldo líquido informado pelo Velti; não inventa componentes separados de horas positivas/negativas.
+2. Aniversariantes do mês: cartões maiores, borda e detalhes roxos, dia/mês em destaque e ícone de bolo. No aniversário do dia, aparece “É HOJE!”.
+3. Campanhas: a arte/banner aparece somente no carrossel da tela inicial. Ao tocar no banner, ou em “Ver todas”, abre Campanhas com título, texto completo, validade e link opcional, sem repetir a imagem.
+4. Botões da tela inicial: atalhos, botões “Ver todas/Ver programação”, avatar e botão AUVO dentro da programação da home recebem contorno azul #123f7b.
+
+INSTALAÇÃO
+- Esta atualização altera somente o frontend do GitHub Pages.
+- Não precisa substituir Code.gs, reimplantar Apps Script nem alterar a planilha.
+1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.16.zip.
+2. Envie todos os arquivos extraídos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos anteriores.
+3. Preserve a pasta campanhas e o arquivo campanhas/dezembro-lilas.webp.
+4. Faça Commit changes.
+5. Feche completamente o app instalado e abra novamente conectado à internet. O nome de cache do PWA foi alterado para v1.7.16.
+
+TESTES TÉCNICOS
+- JavaScript validado com node --check.
+- ZIP gerado incluindo a imagem da campanha e todos os arquivos da raiz do frontend.
+- Não foi feita publicação no GitHub nem alteração direta na conta do usuário.

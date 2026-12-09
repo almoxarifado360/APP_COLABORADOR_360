@@ -1,4 +1,4 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.15
+APP DO COLABORADOR 360 — VERSÃO 1.7.16
 
 MELHORIAS NAS CAMPANHAS
 - A arte do banner aparece inteira na página inicial, sem ser cortada como plano de fundo.
@@ -15,10 +15,10 @@ COMO CADASTRAR/CONFERIR UMA IMAGEM DO DRIVE
 5. Clique em Salvar campanha se alterar a URL. Atualize o aplicativo.
 
 INSTALAÇÃO
-1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.15.zip.
+1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.16.zip.
 2. Envie o conteúdo extraído para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos antigos. Inclua também a pasta campanhas com dezembro-lilas.webp.
 3. Faça Commit changes e aguarde a publicação do GitHub Pages.
-4. Feche completamente o aplicativo instalado e abra novamente. O cache PWA foi atualizado para v1.7.15.
+4. Feche completamente o aplicativo instalado e abra novamente. O cache PWA foi atualizado para v1.7.16.
 
 BACKEND
 Não precisa alterar Code.gs nem reimplantar o Apps Script nesta atualização. O backend 1.7.13 é compatível.

@@ -283,3 +283,95 @@ body.menu-open{overflow:hidden}
 .campaign-image-frame.image-unavailable{min-height:100px;background:#eef3f9;}
 .campaign-image-placeholder{min-height:110px;display:grid;place-items:center;background:#eef3f9;color:#64748b;font-size:12px;}
 @media(max-width:520px){.campaign-poster{max-height:600px}.campaign-image{max-height:820px}}
+
+/* v1.7.16 — destaque de banco de horas, aniversariantes e botões da home */
+.bank-hours-personal{
+  position:relative;
+  overflow:hidden;
+  border:1.5px solid rgba(255,255,255,.22);
+  box-shadow:0 8px 22px rgba(18,63,123,.22);
+}
+.bank-hours-personal:after{
+  content:"";
+  position:absolute;
+  width:150px;height:150px;right:-54px;bottom:-88px;
+  border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none;
+}
+.bank-hours-personal.is-positive{border-color:#7ce4a2;box-shadow:0 8px 22px rgba(20,131,75,.18)}
+.bank-hours-personal.is-negative{border-color:#ff9b91;box-shadow:0 8px 22px rgba(185,71,54,.20)}
+.bank-hours-personal-body{align-items:center;gap:10px;margin:14px 0 9px;position:relative;z-index:1}
+.bank-hours-personal-body strong.bank-hours-value{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:122px;padding:6px 13px;border-radius:13px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);
+  color:#fff;font-size:clamp(30px,8vw,36px);font-weight:950;letter-spacing:.4px;
+  line-height:1.12;text-shadow:0 2px 8px rgba(0,0,0,.16);
+}
+.bank-hours-personal-body strong.bank-hours-value.positive{background:#d9ffe7;border:1px solid #9bf2b9;color:#075b31;text-shadow:none}
+.bank-hours-personal-body strong.bank-hours-value.negative{background:#ffe2de;border:1px solid #ffb2a9;color:#922d27;text-shadow:none}
+.bank-hours-personal-body strong.bank-hours-value.zero{background:#e5f4ff;border:1px solid #b5dfff;color:#123f7b;text-shadow:none}
+.bank-hours-status-badge{
+  display:inline-flex;align-items:center;min-height:30px;padding:6px 10px;
+  border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+  color:#fff!important;font-size:11px!important;font-weight:900;letter-spacing:.25px;
+}
+.bank-hours-status-badge.positive{background:#d9ffe7;border-color:#9bf2b9;color:#075b31!important}
+.bank-hours-status-badge.negative{background:#ffe2de;border-color:#ffb2a9;color:#922d27!important}
+.bank-hours-status-badge.zero{background:#e5f4ff;border-color:#b5dfff;color:#123f7b!important}
+.bank-hours-status-badge.pending{background:rgba(255,255,255,.14);color:#fff!important}
+.bank-hours-updated{position:relative;z-index:1;line-height:1.45}
+
+/* Aniversariantes mais visíveis na tela inicial */
+.birthday-strip{gap:10px;padding:3px 2px 9px}
+.birthday-chip{
+  position:relative;flex:0 0 218px;min-height:82px;gap:11px;padding:11px;
+  background:linear-gradient(145deg,#fff 0%,#fbf8ff 100%);
+  border:1.5px solid #b99ae5;border-radius:16px;
+  box-shadow:0 4px 13px rgba(113,64,168,.11);
+}
+.birthday-chip.is-today{border:2px solid #8b50cf;background:linear-gradient(135deg,#f0e5ff,#fff7fb);box-shadow:0 5px 17px rgba(113,64,168,.22)}
+.birthday-date{
+  flex:0 0 50px;width:50px;height:56px;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:linear-gradient(155deg,#9b62d2,#7044ae);color:#fff;
+  box-shadow:0 3px 9px rgba(112,68,174,.20);
+}
+.birthday-date small{font-size:8px;font-weight:900;line-height:1.1;letter-spacing:.65px;color:#f2e8ff}
+.birthday-date strong{font-size:20px;font-weight:950;line-height:1.15;color:#fff}
+.birthday-chip-copy{display:grid;gap:2px;min-width:0;flex:1}
+.birthday-chip-copy .birthday-chip-label{font-size:8px;color:#8550b6;font-weight:950;letter-spacing:.8px}
+.birthday-chip-copy strong{font-size:12px;line-height:1.25;color:#123f7b}
+.birthday-chip-copy small{font-size:10px;color:#64748b}
+.birthday-chip-cake{font-size:19px;align-self:center}
+.birthday-chip.is-today .birthday-chip-copy .birthday-chip-label{color:#a43b82}
+
+/* Contorno institucional em todos os botões/atalhos da home */
+#page-home .quick-card{
+  border:2px solid #123f7b;
+  background:#fff;
+  box-shadow:0 3px 10px rgba(18,63,123,.09);
+}
+#page-home .quick-card:active{background:#eef6ff;border-color:#123f7b}
+#page-home .text-button{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:30px;padding:5px 10px;border:1.5px solid #123f7b;
+  border-radius:999px;background:#fff;color:#123f7b;
+  box-shadow:0 2px 6px rgba(18,63,123,.07);
+}
+#page-home .text-button:active{background:#eaf3ff}
+#page-home .avatar{border:3px solid #123f7b;box-shadow:0 0 0 3px rgba(18,63,123,.12),var(--shadow)}
+#page-home .campaign-slide{outline:2px solid #123f7b;outline-offset:-2px}
+#page-home .auvo-button{background:#fff;color:#123f7b;border:1.5px solid #123f7b}
+
+/* Na página Campanhas fica o texto e as informações; o banner existe somente na home. */
+.campaign-text-card{border:1px solid #cbd9e9;box-shadow:0 4px 13px rgba(18,63,123,.08)}
+.campaign-text-card .campaign-body{padding:17px}
+.campaign-detail-label{display:inline-block;margin-bottom:7px;padding:4px 8px;border-radius:999px;background:#e8f4ff;color:#123f7b;font-size:9px;font-weight:950;letter-spacing:.7px}
+.campaign-text-card .campaign-body h3{font-size:18px;line-height:1.25;margin-bottom:10px}
+.campaign-text-card .campaign-body p{font-size:13px;line-height:1.6;margin-bottom:12px;white-space:pre-wrap}
+.campaign-text-card .campaign-period{padding-top:9px;border-top:1px solid #e5edf5;color:#687b90;font-size:10px}
+@media(max-width:520px){
+  .bank-hours-personal-body strong.bank-hours-value{font-size:32px;min-width:112px}
+  .bank-hours-status-badge{font-size:10px!important;padding:6px 8px}
+  .birthday-chip{flex-basis:218px}
+}

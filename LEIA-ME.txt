@@ -1,4 +1,4 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.15
+APP DO COLABORADOR 360 — VERSÃO 1.7.16
 
 ATUALIZAÇÃO SOMENTE DO FRONTEND (GITHUB PAGES)
 - O banner de campanha aparece como a arte completa na página inicial.
@@ -14,4 +14,4 @@ INSTALAÇÃO
 4. Feche completamente o aplicativo instalado e abra novamente com internet ativa.
 
 O Code.gs 1.7.13 é compatível. Não precisa alterar o Apps Script nesta atualização.
-Leia INSTALACAO_APP_COLABORADOR_360_v1.7.15.txt para mais detalhes.
+Leia INSTALACAO_APP_COLABORADOR_360_v1.7.16.txt para mais detalhes.

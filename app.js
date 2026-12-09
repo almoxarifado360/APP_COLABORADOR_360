@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.15 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.16 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -333,18 +333,19 @@ function renderCarousel(campaigns) {
     const sources = campaignImageSources(c);
     const hasImage = Boolean(sources.primary || sources.fallback);
     const slide = document.createElement('div');
-    slide.className = hasImage ? 'campaign-slide poster-mode' : 'campaign-slide';
+    slide.className = hasImage ? 'campaign-slide poster-mode home-campaign-poster-only' : 'campaign-slide';
     if (hasImage) {
-      slide.innerHTML = `<div class="campaign-count">${state.carouselIndex+1} / ${campaigns.length}</div><div class="campaign-poster-frame"><img class="campaign-poster" data-campaign-poster alt="${esc(c.TITULO || 'Campanha 360')}" loading="eager"></div><div class="campaign-poster-caption"><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO || 'Confira esta ação da Grupo 360 Manutenção.')}</p></div>`;
+      // Na home mostramos somente a arte. O texto completo fica na página Campanhas.
+      slide.innerHTML = `<div class="campaign-count">${state.carouselIndex+1} / ${campaigns.length}</div><div class="campaign-poster-frame"><img class="campaign-poster" data-campaign-poster alt="${esc(c.TITULO || 'Campanha 360')}" loading="eager"></div>`;
       bindCampaignImage(slide.querySelector('[data-campaign-poster]'), c);
     } else {
       slide.innerHTML = `<div class="campaign-count">${state.carouselIndex+1} / ${campaigns.length}</div><div class="campaign-copy"><span class="tag">${esc(c.CATEGORIA || 'Campanha 360')}</span><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO || 'Confira esta ação da Grupo 360 Manutenção.')}</p></div>`;
     }
-    slide.addEventListener('click', () => {
-      markRead('CAMPANHA', c.ID);
-      if (c.LINK_URL && /^https:\/\//i.test(c.LINK_URL)) window.open(c.LINK_URL,'_blank','noopener');
-      else goPage('campaigns');
-    });
+    slide.setAttribute('role','button');
+    slide.setAttribute('tabindex','0');
+    const openCampaignDetails = () => { markRead('CAMPANHA', c.ID); goPage('campaigns'); };
+    slide.addEventListener('click', openCampaignDetails);
+    slide.addEventListener('keydown', event => { if(event.key==='Enter'||event.key===' '){event.preventDefault();openCampaignDetails();} });
     host.replaceChildren(slide);
     dots.innerHTML = campaigns.map((_,i)=>`<button class="carousel-dot ${i===state.carouselIndex?'active':''}" data-dot="${i}" aria-label="Campanha ${i+1}"></button>`).join('');
   }
@@ -408,20 +409,19 @@ function noticeIcon(category) {
 function renderCampaignPage(items) {
   const host=$('#campaignsList');
   if(!items || !items.length){host.innerHTML='<div class="empty-state">Nenhuma campanha ativa neste momento.</div>';return;}
-  host.innerHTML=items.map((c,index)=>{
-    const sources=campaignImageSources(c);
-    const imageBlock=(sources.primary||sources.fallback)
-      ? `<div class="campaign-image-frame"><img class="campaign-image" data-campaign-image="${index}" alt="${esc(c.TITULO)}" loading="lazy"></div>`
-      : '<div class="campaign-image-placeholder">Imagem da campanha não cadastrada.</div>';
-    return `<article class="campaign-card">${imageBlock}<div class="campaign-body"><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO)}</p><div class="campaign-period">Válida de ${formatDate(c.DATA_INICIO)} até ${formatDate(c.DATA_FIM)}</div>${c.LINK_URL&&/^https:\/\//i.test(c.LINK_URL)?`<p><a href="${esc(c.LINK_URL)}" target="_blank" rel="noopener">Saiba mais ↗</a></p>`:''}</div></article>`;
+  // A arte/banner fica exclusivamente na home. Aqui mostramos o conteúdo completo.
+  host.innerHTML=items.map(c=>{
+    return `<article class="campaign-card campaign-text-card"><div class="campaign-body"><span class="campaign-detail-label">CAMPANHA 360</span><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO)}</p><div class="campaign-period">Válida de ${formatDate(c.DATA_INICIO)} até ${formatDate(c.DATA_FIM)}</div>${c.LINK_URL&&/^https:\/\//i.test(c.LINK_URL)?`<p><a href="${esc(c.LINK_URL)}" target="_blank" rel="noopener">Saiba mais ↗</a></p>`:''}</div></article>`;
   }).join('');
-  host.querySelectorAll('[data-campaign-image]').forEach(img=>bindCampaignImage(img,items[Number(img.dataset.campaignImage)]));
 }
 
 function renderBirthdays(items, host, compact) {
   if (!host) return;
   if (!items || !items.length) { host.innerHTML='<div class="empty-state">Nenhum aniversário cadastrado para este mês.</div>'; return; }
-  host.innerHTML=items.map(b=>`<div class="birthday-chip"><span class="birthday-date">${String(b.dia).padStart(2,'0')}</span><div><strong>${esc(shortPersonName(b.nome))}</strong><small>${esc(b.equipe || 'Grupo 360')}</small></div>${b.hoje?'<span class="birthday-today">🎉</span>':''}</div>`).join('');
+  host.innerHTML=items.map(b=>{
+    const monthLabel=new Date(2000,Number(b.mes)-1,1).toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase();
+    return `<article class="birthday-chip ${b.hoje?'is-today':''}"><span class="birthday-date"><small>${monthLabel}</small><strong>${String(b.dia).padStart(2,'0')}</strong></span><div class="birthday-chip-copy"><span class="birthday-chip-label">${b.hoje?'É HOJE!':'ANIVERSÁRIO'}</span><strong>${esc(shortPersonName(b.nome))}</strong><small>${esc(b.equipe || 'Grupo 360')}</small></div><span class="birthday-chip-cake" aria-hidden="true">${b.hoje?'🎉':'🎂'}</span></article>`;
+  }).join('');
 }
 function shortPersonName(name) {
   const parts=String(name||'').trim().split(/\s+/).filter(Boolean);
@@ -486,17 +486,24 @@ function shiftBirthdayMonth(delta) {
   renderBirthdayCalendar((state.initial&&state.initial.aniversariantes)||[]);
 }
 function renderMyBankHours(bank) {
+  const section=$('#homeBankHoursSection');
   const value=$('#myBankHoursValue'), status=$('#myBankHoursStatus'), updated=$('#myBankHoursUpdated');
+  section.classList.remove('is-positive','is-negative','is-zero','is-pending');
   if(!bank||!bank.encontrado) {
-    value.textContent='—'; value.className='';
-    status.textContent='Seu saldo ainda não foi atualizado pela administração.';
+    section.classList.add('is-pending');
+    value.textContent='—'; value.className='bank-hours-value';
+    status.className='bank-hours-status-badge pending';
+    status.textContent='AGUARDANDO ATUALIZAÇÃO';
     updated.textContent='Fonte: Velti · Aguardando relatório atualizado.';
     return;
   }
   const minutes=Number(bank.saldoMinutos)||0;
+  const stateClass=minutes>0?'positive':minutes<0?'negative':'zero';
+  section.classList.add(`is-${stateClass}`);
   value.textContent=bank.saldoFormatado||'00:00';
-  value.className=minutes>0?'positive':minutes<0?'negative':'zero';
-  status.textContent=minutes>0?'Você tem horas positivas acumuladas.':minutes<0?'Você tem horas a compensar.':'Seu banco de horas está zerado.';
+  value.className=`bank-hours-value ${stateClass}`;
+  status.className=`bank-hours-status-badge ${stateClass}`;
+  status.textContent=minutes>0?'✅ HORAS POSITIVAS':minutes<0?'⚠️ HORAS A COMPENSAR':'✓ SALDO ZERADO';
   updated.textContent=`Saldo do Velti com referência em ${formatDate(bank.dataReferencia)}${bank.atualizadoEm?' · atualizado no app em '+bank.atualizadoEm:''}.`;
 }
 
