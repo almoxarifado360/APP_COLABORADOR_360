@@ -1,0 +1,17 @@
+APP DO COLABORADOR 360 — VERSÃO 1.7.19
+
+ATUALIZAÇÃO VISUAL DAS PÁGINAS INTERNAS
+- Programação diária: cartões de equipe com contorno azul institucional, igual aos cartões da Home.
+- Comunicados: cartões amarelos, texto preto e contorno azul, repetindo o padrão de Últimos comunicados na Home.
+- Campanhas: cartões de detalhes com contorno azul.
+- Aniversariantes: calendário e cartões de pessoas com contorno azul; destaque especial do aniversariante do dia mantido.
+- Perfil e Administração: cartões, painéis e registros com contorno azul; estados positivo/negativo do banco de horas e cores de status foram preservados.
+- Botões de abas e ações administrativas usam bordas azuis institucionais.
+
+INSTALAÇÃO
+1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.19.zip.
+2. Envie todos os arquivos extraídos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os anteriores.
+3. Faça Commit changes.
+4. Feche completamente o aplicativo e abra novamente. O service worker usa um novo nome de cache (v1.7.19).
+
+Não é necessário alterar o Apps Script nem a planilha nesta atualização visual.
