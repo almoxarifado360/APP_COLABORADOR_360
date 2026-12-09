@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.9 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.10 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -18,6 +18,7 @@ const state = {
   removeProfilePhoto: false,
   birthdayMonth: new Date().getMonth() + 1,
   birthdayYear: new Date().getFullYear(),
+  birthdayReferenceDate: '',
   birthdaySelectedDay: null
 };
 
@@ -215,11 +216,21 @@ function goPage(page) {
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
+function syncBirthdayReferenceDate(value) {
+  const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!match) return;
+  state.birthdayReferenceDate=`${match[1]}-${match[2]}-${match[3]}`;
+  state.birthdayYear=Number(match[1]);
+  state.birthdayMonth=Number(match[2]);
+  state.birthdaySelectedDay=null;
+}
+
 async function loadInitial() {
   try {
     const result = await apiGet('dadosIniciais', {token:state.token, data:todayISO()});
     if (!result || !result.sucesso) throw new Error(result && result.erro || 'Não foi possível carregar os dados.');
     state.initial = result;
+    syncBirthdayReferenceDate(result.dataServidor || result.data || todayISO());
     state.user = result.usuario;
     state.profile = null; state.profilePromise = null;
     renderAll();
@@ -241,7 +252,7 @@ async function refreshAll() {
   try {
     const result = await apiGet('dadosIniciais', {token:state.token, data:todayISO()});
     if (!result || !result.sucesso) throw new Error(result && result.erro || 'Falha ao atualizar.');
-    state.initial = result; state.user = result.usuario; state.profile = null; state.profilePromise = null; renderAll();
+    state.initial = result; syncBirthdayReferenceDate(result.dataServidor || result.data || todayISO()); state.user = result.usuario; state.profile = null; state.profilePromise = null; renderAll();
     if (state.currentPage === 'schedule') await loadSchedule($('#scheduleDate').value || todayISO());
     if (state.currentPage === 'admin' && state.user.perfil === 'ADMIN') await loadAdminData();
     showToast('Informações atualizadas.');
@@ -262,7 +273,7 @@ function renderAll() {
   renderCarousel(d.campanhas || []);
   renderScheduleCards(d.programacoes || [], $('#homeSchedule'));
   renderNotices(d.comunicados || [], $('#homeCommunications'));
-  const currentBirthdayMonth = new Date().getMonth() + 1;
+  const currentBirthdayMonth = Number(state.birthdayMonth) || new Date().getMonth() + 1;
   renderBirthdays((d.aniversariantes || []).filter(b => Number(b.mes) === currentBirthdayMonth), $('#homeBirthdays'), true);
   renderBirthdayCalendar(d.aniversariantes || []);
   renderCampaignPage(d.campanhas || []);
@@ -369,7 +380,8 @@ function renderBirthdayCalendar(items) {
   const daysInMonth=new Date(year,month,0).getDate();
   const birthdaysByDay={};
   monthBirthdays.forEach(b=>{const day=Number(b.dia);(birthdaysByDay[day]||(birthdaysByDay[day]=[])).push(b);});
-  const today=new Date();
+  const todayParts=String(state.birthdayReferenceDate||todayISO()).split('-').map(Number);
+  const today=new Date(todayParts[0],todayParts[1]-1,todayParts[2],12);
   const isCurrentMonth=today.getFullYear()===year && today.getMonth()+1===month;
   let cells=weekdayNames.map(day=>`<div class="birthday-weekday">${day}</div>`).join('');
   for(let i=0;i<firstWeekday;i++) cells+='<div class="birthday-calendar-blank" aria-hidden="true"></div>';
