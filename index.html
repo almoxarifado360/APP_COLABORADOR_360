@@ -30,7 +30,7 @@
       <div class="splash-progress" aria-hidden="true"><span></span></div>
       <div class="splash-loading-label">Preparando seu ambiente...</div>
       <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
-      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.13</div>
+      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.15</div>
     </div>
   </section>
 
@@ -105,7 +105,7 @@
       <div class="side-menu-foot">
         <button type="button" id="menuRefreshButton"><span>🔄</span>Atualizar informações</button>
         <button type="button" id="menuLogoutButton"><span>🚪</span>Sair do aplicativo</button>
-        <small>APP DO COLABORADOR · v1.7.13</small>
+        <small>APP DO COLABORADOR · v1.7.15</small>
       </div>
     </aside>
 
@@ -261,7 +261,8 @@
               <input type="hidden" name="id">
               <label>Título<input name="titulo" required placeholder="Ex.: Segurança em primeiro lugar"></label>
               <label>Texto de apoio<textarea name="texto" rows="2" placeholder="Mensagem da campanha"></textarea></label>
-              <label>Imagem do banner (link HTTPS)<input name="imagemUrl" type="url" placeholder="https://..."></label>
+              <label>Imagem do banner (link HTTPS ou Google Drive)<input name="imagemUrl" type="url" placeholder="Cole o link de compartilhamento da imagem"></label>
+              <small class="form-help">No Google Drive: Compartilhar → Acesso geral → Qualquer pessoa com o link (Leitor) → Copiar link. O aplicativo converte o link para exibir a imagem.</small>
               <label>Link ao clicar (opcional)<input name="linkUrl" type="url" placeholder="https://..."></label>
               <div class="form-grid"><label>Início<input name="dataInicio" type="date" required></label><label>Fim<input name="dataFim" type="date" required></label><label>Ordem no carrossel<input name="ordem" type="number" value="1" min="1"></label></div>
               <button class="btn btn-primary" type="submit">Salvar campanha</button>

@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.14 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.15 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -282,6 +282,44 @@ function renderAll() {
   renderMyBankHours(d.bancoHoras || null);
 }
 
+function campaignImageSources(campaign) {
+  const raw = String(campaign && campaign.IMAGEM_URL || '').trim();
+  let primary = '';
+  if (/^https:\/\//i.test(raw)) {
+    primary = raw;
+    try {
+      const parsed = new URL(raw);
+      const host = parsed.hostname.toLowerCase();
+      if (host === 'drive.google.com' || host.endsWith('.drive.google.com') || host === 'docs.google.com') {
+        const pathId = parsed.pathname.match(/\/file\/d\/([^/]+)/i);
+        const fileId = (pathId && pathId[1]) || parsed.searchParams.get('id') || '';
+        if (fileId) primary = `https://drive.google.com/thumbnail?id=${encodeURIComponent(fileId)}&sz=w2000`;
+      }
+    } catch (_) {}
+  }
+  const title = norm(campaign && campaign.TITULO || '');
+  const fallback = title.includes('dezembro lilas') ? './campanhas/dezembro-lilas.webp' : '';
+  return { primary, fallback };
+}
+function bindCampaignImage(img, campaign) {
+  if (!img) return;
+  const sources = campaignImageSources(campaign);
+  const candidates = [...new Set([sources.primary, sources.fallback].filter(Boolean))];
+  if (!candidates.length) return;
+  let position = 0;
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => {
+    position += 1;
+    if (position < candidates.length) {
+      img.src = candidates[position];
+    } else {
+      img.hidden = true;
+      const frame = img.closest('.campaign-poster-frame, .campaign-image-frame');
+      if (frame) frame.classList.add('image-unavailable');
+    }
+  });
+  img.src = candidates[0];
+}
 function renderCarousel(campaigns) {
   const host = $('#campaignCarousel'), dots = $('#campaignDots');
   clearInterval(state.carouselTimer);
@@ -292,13 +330,16 @@ function renderCarousel(campaigns) {
   state.carouselIndex = Math.min(state.carouselIndex, campaigns.length-1);
   function draw() {
     const c = campaigns[state.carouselIndex];
+    const sources = campaignImageSources(c);
+    const hasImage = Boolean(sources.primary || sources.fallback);
     const slide = document.createElement('div');
-    slide.className = 'campaign-slide';
-    if (c.IMAGEM_URL && /^https:\/\//i.test(c.IMAGEM_URL)) {
-      slide.classList.add('has-image');
-      slide.style.backgroundImage = `url("${c.IMAGEM_URL.replace(/["\\]/g,'')}")`;
+    slide.className = hasImage ? 'campaign-slide poster-mode' : 'campaign-slide';
+    if (hasImage) {
+      slide.innerHTML = `<div class="campaign-count">${state.carouselIndex+1} / ${campaigns.length}</div><div class="campaign-poster-frame"><img class="campaign-poster" data-campaign-poster alt="${esc(c.TITULO || 'Campanha 360')}" loading="eager"></div><div class="campaign-poster-caption"><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO || 'Confira esta ação da Grupo 360 Manutenção.')}</p></div>`;
+      bindCampaignImage(slide.querySelector('[data-campaign-poster]'), c);
+    } else {
+      slide.innerHTML = `<div class="campaign-count">${state.carouselIndex+1} / ${campaigns.length}</div><div class="campaign-copy"><span class="tag">${esc(c.CATEGORIA || 'Campanha 360')}</span><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO || 'Confira esta ação da Grupo 360 Manutenção.')}</p></div>`;
     }
-    slide.innerHTML = `<div class="campaign-count">${state.carouselIndex+1} / ${campaigns.length}</div><div class="campaign-copy"><span class="tag">${esc(c.CATEGORIA || 'Campanha 360')}</span><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO || 'Confira esta ação da Grupo 360 Manutenção.')}</p></div>`;
     slide.addEventListener('click', () => {
       markRead('CAMPANHA', c.ID);
       if (c.LINK_URL && /^https:\/\//i.test(c.LINK_URL)) window.open(c.LINK_URL,'_blank','noopener');
@@ -367,8 +408,16 @@ function noticeIcon(category) {
 function renderCampaignPage(items) {
   const host=$('#campaignsList');
   if(!items || !items.length){host.innerHTML='<div class="empty-state">Nenhuma campanha ativa neste momento.</div>';return;}
-  host.innerHTML=items.map(c=>`<article class="campaign-card">${c.IMAGEM_URL&&/^https:\/\//i.test(c.IMAGEM_URL)?`<img class="campaign-image" src="${esc(c.IMAGEM_URL)}" alt="${esc(c.TITULO)}" loading="lazy">`:'<div class="campaign-image"></div>'}<div class="campaign-body"><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO)}</p><div class="campaign-period">Válida de ${formatDate(c.DATA_INICIO)} até ${formatDate(c.DATA_FIM)}</div>${c.LINK_URL&&/^https:\/\//i.test(c.LINK_URL)?`<p><a href="${esc(c.LINK_URL)}" target="_blank" rel="noopener">Saiba mais ↗</a></p>`:''}</div></article>`).join('');
+  host.innerHTML=items.map((c,index)=>{
+    const sources=campaignImageSources(c);
+    const imageBlock=(sources.primary||sources.fallback)
+      ? `<div class="campaign-image-frame"><img class="campaign-image" data-campaign-image="${index}" alt="${esc(c.TITULO)}" loading="lazy"></div>`
+      : '<div class="campaign-image-placeholder">Imagem da campanha não cadastrada.</div>';
+    return `<article class="campaign-card">${imageBlock}<div class="campaign-body"><h3>${esc(c.TITULO)}</h3><p>${esc(c.TEXTO)}</p><div class="campaign-period">Válida de ${formatDate(c.DATA_INICIO)} até ${formatDate(c.DATA_FIM)}</div>${c.LINK_URL&&/^https:\/\//i.test(c.LINK_URL)?`<p><a href="${esc(c.LINK_URL)}" target="_blank" rel="noopener">Saiba mais ↗</a></p>`:''}</div></article>`;
+  }).join('');
+  host.querySelectorAll('[data-campaign-image]').forEach(img=>bindCampaignImage(img,items[Number(img.dataset.campaignImage)]));
 }
+
 function renderBirthdays(items, host, compact) {
   if (!host) return;
   if (!items || !items.length) { host.innerHTML='<div class="empty-state">Nenhum aniversário cadastrado para este mês.</div>'; return; }

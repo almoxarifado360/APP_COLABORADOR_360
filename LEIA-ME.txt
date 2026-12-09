@@ -1,64 +1,17 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.12
+APP DO COLABORADOR 360 — VERSÃO 1.7.15
 
-CORREÇÕES DESTA VERSÃO
-1. Menu inferior azul #123f7b, igual ao cabeçalho, com ícones e textos brancos.
-2. Importador de programação diária atualizado para reconhecer equipes em linhas simples (ex.: Betinho/Dudu), linhas de veículo (ex.: veiculo - Mobi) e destinos iniciados por hífen.
-3. Mantém como destino completo nomes como "Beach Point - Kawoa"; separa apenas detalhes reconhecíveis, como "Mirataia - 4718", "Elegance - 4717" e "TrensRJ - Vistorias/Melhorias/Atendimentos".
-4. Coluna APELIDOS passa a ser reconhecida no cabeçalho da aba COLABORADORES e usada para identificar a equipe do colaborador.
-5. Remove o preenchimento automático de aniversários por código. A coluna ANIVERSARIO da planilha é a fonte oficial. Isso evita associar o aniversário a outra pessoa quando o cadastro/código muda.
-6. Preserva a base de colaboradores já existente: o setup não deve regravar nem complementar os cadastros de uma planilha já preenchida usando uma lista-base antiga.
+ATUALIZAÇÃO SOMENTE DO FRONTEND (GITHUB PAGES)
+- O banner de campanha aparece como a arte completa na página inicial.
+- A página Campanhas mostra a arte sem corte, título, texto integral, período e link externo.
+- Links compartilhados do Google Drive são convertidos automaticamente para visualização da imagem.
+- A arte Dezembro Lilás está incluída localmente como alternativa para o banner já cadastrado.
+- O formulário Admin → Campanhas explica como compartilhar imagens do Drive.
 
-EXEMPLO TESTADO DO IMPORTADOR — 09/12
-Atividades Quarta-feira — 09/12
-
-Betinho/Dudu
-- TrensRJ - Vistorias/Melhorias/Atendimentos
-
-Victor/Matheus
-veiculo - Mobi
-- Guanabara - Vistorias/Melhorias/Atendimentos
-
-Bigode/Fabio
-veiculo - Strada LRG
-- Lockeybox Immo
-- Mirataia - 4718
-
-Nilson/Roberto
-veiculo - Strada LQK
-- Elegance - 4717
-- Raion Humaitá
-- Boboca Bar
-
-Leandro
-veiculo - EcoSport
-- Ed. Jardim do Alto
-- Luiz Fabbri
-- Beach Point - Kawoa
-
-Wallace/Claudio
-veiculo - Strada RIY
-- MRS Barra do Paraí (Atac Fire)
-
-RESULTADO ESPERADO: 6 equipes. A primeira fica sem veículo porque a mensagem não informa veículo para Betinho/Dudu. Revisar o resultado antes de publicar.
-
-ATUALIZAÇÃO DO APPS SCRIPT
-1. Substitua todo o conteúdo de Code.gs pelo arquivo Code.gs_APP_COLABORADOR_360_v1.7.12.gs.
-2. Salve e implante como NOVA VERSÃO, mantendo a URL /exec atual e as permissões existentes.
-3. NÃO execute configurarAppColaborador() nesta atualização. A planilha já tem cadastros, APELIDOS e ANIVERSARIO preenchidos; o backend apenas lê os campos pelos cabeçalhos.
-4. NÃO execute funções de redefinição de senha.
-
-ATUALIZAÇÃO DO GITHUB PAGES
-1. Extraia o ZIP GITHUB_PAGES_APP_COLABORADOR_360_v1.7.12.zip.
-2. Envie TODOS os arquivos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os anteriores.
+INSTALAÇÃO
+1. Envie todos os arquivos deste ZIP para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos anteriores.
+2. Inclua a pasta campanhas/dezembro-lilas.webp.
 3. Faça Commit changes.
-4. Feche o app instalado por completo e abra novamente conectado à internet. O service worker usa um nome de cache novo (v1.7.12).
-5. Atualize a página, saia e entre novamente para recarregar os dados da planilha.
+4. Feche completamente o aplicativo instalado e abra novamente com internet ativa.
 
-TESTES
-- A barra inferior deve ficar azul #123f7b, com textos e ícones brancos.
-- No importador, a mensagem acima deve gerar seis equipes e seus destinos.
-- O aplicativo lê a data de aniversário da coluna com cabeçalho ANIVERSARIO, mesmo que ela esteja na coluna U, V ou outra posição, e interpreta DD/MM.
-- Não é necessário mover colunas nem alterar os valores existentes da planilha.
-
-SEGURANÇA
-Code.gs é privado: cole somente no Apps Script. Não envie Code.gs, CPFs ou planilhas para o GitHub público.
+O Code.gs 1.7.13 é compatível. Não precisa alterar o Apps Script nesta atualização.
+Leia INSTALACAO_APP_COLABORADOR_360_v1.7.15.txt para mais detalhes.

@@ -268,3 +268,18 @@ body.menu-open{overflow:hidden}
 
 /* v1.7.14 — identificação do grupo separada dos colaboradores */
 .schedule-edit-card .field-hint{display:block;margin-top:4px;color:#71839a;font-size:10px;font-weight:600;line-height:1.4}
+
+
+/* v1.7.15 — campanhas exibem a arte completa, sem corte */
+.campaign-slide.poster-mode{display:block;min-height:0;padding:0;background:#071a31;color:var(--ink);}
+.campaign-slide.poster-mode:before{display:none;}
+.campaign-poster-frame{width:100%;display:flex;justify-content:center;align-items:center;background:#071a31;}
+.campaign-poster{display:block;width:100%;height:auto;max-height:650px;object-fit:contain;object-position:center;background:#071a31;}
+.campaign-poster-caption{padding:12px 15px 15px;background:#fff;color:var(--ink);}
+.campaign-poster-caption h3{margin:0 0 5px;color:var(--blue);font-size:15px;line-height:1.25;}
+.campaign-poster-caption p{margin:0;color:#52647a;font-size:12px;white-space:pre-wrap;}
+.campaign-image-frame{width:100%;display:flex;justify-content:center;align-items:center;background:#071a31;}
+.campaign-image{display:block;width:100%;height:auto;max-height:900px;object-fit:contain;object-position:center;background:#071a31;}
+.campaign-image-frame.image-unavailable{min-height:100px;background:#eef3f9;}
+.campaign-image-placeholder{min-height:110px;display:grid;place-items:center;background:#eef3f9;color:#64748b;font-size:12px;}
+@media(max-width:520px){.campaign-poster{max-height:600px}.campaign-image{max-height:820px}}

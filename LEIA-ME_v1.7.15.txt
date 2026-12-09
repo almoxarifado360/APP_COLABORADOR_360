@@ -1,0 +1,1 @@
+Atualização somente do frontend. Leia INSTALACAO_APP_COLABORADOR_360_v1.7.15.txt. Inclui pasta campanhas/dezembro-lilas.webp para exibir a arte completa.

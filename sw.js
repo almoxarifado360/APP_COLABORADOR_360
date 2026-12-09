@@ -1,5 +1,5 @@
-const CACHE_NAME = 'colaborador-360-v1-7-14';
-const APP_SHELL = ['./','./index.html','./style.css','./app.js','./manifest.json','./logo-360.png','./logo-360-login.png','./logo-360-emblem.png','./splash-bg.png','./icon-192.png','./icon-512.png'];
+const CACHE_NAME = 'colaborador-360-v1-7-15';
+const APP_SHELL = ['./','./index.html','./style.css','./app.js','./manifest.json','./logo-360.png','./logo-360-login.png','./logo-360-emblem.png','./splash-bg.png','./icon-192.png','./icon-512.png','./campanhas/dezembro-lilas.webp'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });

@@ -1,0 +1,27 @@
+APP DO COLABORADOR 360 — VERSÃO 1.7.15
+
+MELHORIAS NAS CAMPANHAS
+- A arte do banner aparece inteira na página inicial, sem ser cortada como plano de fundo.
+- A seção Campanhas mostra a imagem em tamanho proporcional, título, texto completo, período de validade e link externo (quando cadastrado).
+- O app converte links compartilhados do Google Drive (drive.google.com/file/d/.../view ou open?id=...) para URL de miniatura compatível com <img>.
+- A arte Dezembro Lilás enviada pela gestão acompanha o frontend e serve como alternativa local caso o link atual do Drive não permita carregar a imagem.
+- O formulário administrativo explica como compartilhar imagens do Drive.
+
+COMO CADASTRAR/CONFERIR UMA IMAGEM DO DRIVE
+1. No Google Drive, clique com o botão direito na imagem e escolha Compartilhar.
+2. Em Acesso geral, selecione “Qualquer pessoa com o link” e mantenha o perfil Leitor.
+3. Copie o link e cole no campo Imagem do banner no Admin → Campanhas.
+4. Para a campanha Dezembro Lilás já cadastrada, o app usa automaticamente a arte local incluída no pacote se a URL do Drive falhar.
+5. Clique em Salvar campanha se alterar a URL. Atualize o aplicativo.
+
+INSTALAÇÃO
+1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.15.zip.
+2. Envie o conteúdo extraído para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos antigos. Inclua também a pasta campanhas com dezembro-lilas.webp.
+3. Faça Commit changes e aguarde a publicação do GitHub Pages.
+4. Feche completamente o aplicativo instalado e abra novamente. O cache PWA foi atualizado para v1.7.15.
+
+BACKEND
+Não precisa alterar Code.gs nem reimplantar o Apps Script nesta atualização. O backend 1.7.13 é compatível.
+
+OBSERVAÇÃO
+A imagem Dezembro Lilás é incluída no repositório público do frontend para ser exibida no app. Não coloque Code.gs, planilhas, CPFs ou senhas no GitHub.
