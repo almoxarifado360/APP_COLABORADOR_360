@@ -1,38 +1,64 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.9
+APP DO COLABORADOR 360 — VERSÃO 1.7.12
 
-NOVIDADE — CALENDÁRIO DE ANIVERSARIANTES
-- A área Aniversariantes agora mostra um calendário mensal com navegação entre os meses.
-- Os dias com aniversários ficam destacados no calendário.
-- Ao tocar em um dia marcado, a lista abaixo mostra somente os aniversariantes daquela data. O botão "Ver todos" limpa o filtro.
-- Os cartões exibem iniciais, nome, equipe e dia/mês. Quem faz aniversário hoje recebe destaque especial.
-- A página inicial continua mostrando uma faixa compacta com os aniversariantes do mês atual.
-- O backend envia para esta área somente nome, equipe e dia/mês; não envia o ano de nascimento.
+CORREÇÕES DESTA VERSÃO
+1. Menu inferior azul #123f7b, igual ao cabeçalho, com ícones e textos brancos.
+2. Importador de programação diária atualizado para reconhecer equipes em linhas simples (ex.: Betinho/Dudu), linhas de veículo (ex.: veiculo - Mobi) e destinos iniciados por hífen.
+3. Mantém como destino completo nomes como "Beach Point - Kawoa"; separa apenas detalhes reconhecíveis, como "Mirataia - 4718", "Elegance - 4717" e "TrensRJ - Vistorias/Melhorias/Atendimentos".
+4. Coluna APELIDOS passa a ser reconhecida no cabeçalho da aba COLABORADORES e usada para identificar a equipe do colaborador.
+5. Remove o preenchimento automático de aniversários por código. A coluna ANIVERSARIO da planilha é a fonte oficial. Isso evita associar o aniversário a outra pessoa quando o cadastro/código muda.
+6. Preserva a base de colaboradores já existente: o setup não deve regravar nem complementar os cadastros de uma planilha já preenchida usando uma lista-base antiga.
+
+EXEMPLO TESTADO DO IMPORTADOR — 09/12
+Atividades Quarta-feira — 09/12
+
+Betinho/Dudu
+- TrensRJ - Vistorias/Melhorias/Atendimentos
+
+Victor/Matheus
+veiculo - Mobi
+- Guanabara - Vistorias/Melhorias/Atendimentos
+
+Bigode/Fabio
+veiculo - Strada LRG
+- Lockeybox Immo
+- Mirataia - 4718
+
+Nilson/Roberto
+veiculo - Strada LQK
+- Elegance - 4717
+- Raion Humaitá
+- Boboca Bar
+
+Leandro
+veiculo - EcoSport
+- Ed. Jardim do Alto
+- Luiz Fabbri
+- Beach Point - Kawoa
+
+Wallace/Claudio
+veiculo - Strada RIY
+- MRS Barra do Paraí (Atac Fire)
+
+RESULTADO ESPERADO: 6 equipes. A primeira fica sem veículo porque a mensagem não informa veículo para Betinho/Dudu. Revisar o resultado antes de publicar.
 
 ATUALIZAÇÃO DO APPS SCRIPT
-1. Abra o projeto Apps Script vinculado à planilha do APP DO COLABORADOR.
-2. Substitua todo o conteúdo de Code.gs pelo arquivo Code.gs_APP_COLABORADOR_360_v1.7.9.gs.
-3. Salve o projeto.
-4. No seletor de funções, execute configurarAppColaborador() uma vez. A rotina acrescenta a coluna ANIVERSARIO ao final da aba COLABORADORES e cadastra os aniversários identificados com segurança na lista enviada. Valores que já existirem não serão substituídos. Senhas não serão redefinidas.
-5. Abra Implantar → Gerenciar implantações → Editar → Nova versão → Implantar. Mantenha a mesma configuração de acesso e a mesma URL /exec já cadastrada no app.
-6. Não execute configurarSenhasIniciaisColaboradores() nem outras rotinas de redefinição de senha. Não é necessário executar novamente a autorização de fotos.
+1. Substitua todo o conteúdo de Code.gs pelo arquivo Code.gs_APP_COLABORADOR_360_v1.7.12.gs.
+2. Salve e implante como NOVA VERSÃO, mantendo a URL /exec atual e as permissões existentes.
+3. NÃO execute configurarAppColaborador() nesta atualização. A planilha já tem cadastros, APELIDOS e ANIVERSARIO preenchidos; o backend apenas lê os campos pelos cabeçalhos.
+4. NÃO execute funções de redefinição de senha.
 
 ATUALIZAÇÃO DO GITHUB PAGES
-1. Extraia o arquivo GITHUB_PAGES_APP_COLABORADOR_360_v1.7.9.zip.
-2. Envie todos os arquivos extraídos para a raiz do repositório APP_COLABORADOR_360, substituindo os arquivos anteriores.
-3. Faça o Commit changes e aguarde a publicação do GitHub Pages.
-4. Feche o aplicativo e abra novamente com internet ativa. Se estiver instalado como PWA e ainda aparecer a versão antiga, feche-o completamente e abra novamente.
+1. Extraia o ZIP GITHUB_PAGES_APP_COLABORADOR_360_v1.7.12.zip.
+2. Envie TODOS os arquivos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os anteriores.
+3. Faça Commit changes.
+4. Feche o app instalado por completo e abra novamente conectado à internet. O service worker usa um nome de cache novo (v1.7.12).
+5. Atualize a página, saia e entre novamente para recarregar os dados da planilha.
 
-CADASTRO DAS DATAS
-- O novo campo ANIVERSARIO guarda somente DD/MM, separado da data completa de nascimento.
-- A configuração inicial cadastra automaticamente 22 datas que puderam ser associadas sem ambiguidade aos colaboradores já existentes.
-- Roberto ficou pendente porque existem dois cadastros possíveis com esse primeiro nome. Verônica ficou pendente porque não aparece na base de colaboradores disponível nesta versão.
-- A administração pode completar ou corrigir qualquer aniversário em Administração → Colaboradores → Editar → Aniversário (dia/mês).
-- Quando o próprio colaborador informa a data completa no perfil, o dia/mês é sincronizado automaticamente com ANIVERSARIO.
-- Se a data não estiver cadastrada, a pessoa não aparecerá no calendário.
+TESTES
+- A barra inferior deve ficar azul #123f7b, com textos e ícones brancos.
+- No importador, a mensagem acima deve gerar seis equipes e seus destinos.
+- O aplicativo lê a data de aniversário da coluna com cabeçalho ANIVERSARIO, mesmo que ela esteja na coluna U, V ou outra posição, e interpreta DD/MM.
+- Não é necessário mover colunas nem alterar os valores existentes da planilha.
 
 SEGURANÇA
-- O calendário apresenta apenas o nome, a equipe e o dia/mês do aniversário.
-- A data completa de nascimento permanece restrita ao perfil individual e às rotinas administrativas autorizadas.
-- ANIVERSARIO é acrescentado como nova coluna no final da aba COLABORADORES, sem deslocar os campos existentes.
-- O ano completo de nascimento, CPF, telefone, tipo sanguíneo e foto privada não são enviados para a listagem geral de aniversariantes.
-- Não envie Code.gs nem planilhas com dados pessoais para o repositório GitHub público.
+Code.gs é privado: cole somente no Apps Script. Não envie Code.gs, CPFs ou planilhas para o GitHub público.

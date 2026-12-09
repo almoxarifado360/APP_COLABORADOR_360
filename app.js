@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.10 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.12 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -609,53 +609,53 @@ function parseWhatsAppSchedule(text) {
   const result = [];
   let current = null;
   const flush = () => {
-    if (current && current.destinos.length) result.push(current);
+    if (current && current.equipe && current.destinos.length) result.push(current);
     current = null;
   };
-  for (const raw of lines) {
-    const cleaned = raw.replace(/^\*+|\*+$/g, '').replace(/^_+|_+$/g, '').trim();
-    if (!cleaned) continue;
-    // Cabeçalho geral da mensagem, por exemplo: "Atividades Quarta-feira — 09/12".
-    if (/^(atividades|programa[cç][aã]o|bom dia|boa tarde|boa noite)\b/i.test(cleaned)) continue;
+  const cleanLine = value => String(value || '').replace(/^\*+|\*+$/g, '').replace(/^_+|_+$/g, '').trim();
 
-    // Veículo pode vir em uma linha simples, sem negrito: "veiculo - Mobi".
-    const vehicle = cleaned.match(/^ve[ií]culo\s*[-:]\s*(.+)$/i);
+  for (const raw of lines) {
+    let line = cleanLine(raw);
+    if (!line) continue;
+
+    // Ignora o cabeçalho da mensagem sem perder a data, que é lida separadamente.
+    if (/^(atividades|programa[cç][aã]o|bom dia|boa tarde|boa noite)\b/i.test(line)) continue;
+
+    // Aceita linhas com ou sem asteriscos e variações de acento/pontuação.
+    line = line.replace(/^[-–—•▪]\s*/, '').trim();
+    const vehicle = line.match(/^ve[ií]culo\s*[-:]\s*(.+)$/i);
     if (vehicle) {
       if (!current) current = {equipe:'', veiculo:'', colaboradores:'', destinos:[], observacoes:'', auvoUrl:''};
       current.veiculo = vehicle[1].trim();
       continue;
     }
 
-    const bullet = cleaned.match(/^(?:[-–—•▪]\s*)(.+)$/);
-    if (bullet) {
+    const isBullet = /^(?:[-–—•▪]\s*)/.test(cleanLine(raw));
+    if (isBullet) {
       if (!current) continue;
-      const destinationText = bullet[1].trim();
+      const destinationText = line.trim();
       const split = destinationText.match(/^(.+?)\s+-\s+(.+)$/);
-      const suffixLooksLikeNote = split && /^(?:\d+|vistoria|vistorias|melhoria|melhorias|atendimento|atendimentos|manuten[cç][aã]o|instala[cç][aã]o|reparo|devolu[cç][aã]o|retorno|revis[aã]o|or[cç]amento|visita)\b/i.test(split[2].trim());
-      current.destinos.push(suffixLooksLikeNote
-        ? {local:split[1].trim(), detalhes:split[2].trim()}
+      const detail = split ? split[2].trim() : '';
+      const isServiceDetail = /^(?:\d{3,}|vistorias?|melhorias?|atendimentos?|manuten[cç][aã]o|instala[cç][aã]o|reparos?|revis[aã]o|or[cç]amento|visita)\b/i.test(detail);
+      current.destinos.push(split && isServiceDetail
+        ? {local:split[1].trim(), detalhes:detail}
         : {local:destinationText, detalhes:''});
       continue;
     }
 
-    // Qualquer linha simples restante identifica a equipe (nome ou apelidos).
-    if (current && current.destinos.length) flush();
-    if (!current) {
-      current = {
-        equipe:cleaned,
-        veiculo:'',
-        colaboradores:cleaned,
-        destinos:[],
-        observacoes:'',
-        auvoUrl:''
-      };
-    } else if (!current.equipe) {
-      current.equipe = cleaned;
-      current.colaboradores = cleaned;
-    }
+    // Cada linha simples, sem marcador, inicia uma nova equipe.
+    flush();
+    current = {
+      equipe:line,
+      veiculo:'',
+      colaboradores:line,
+      destinos:[],
+      observacoes:'',
+      auvoUrl:''
+    };
   }
   flush();
-  return result.filter(x => x.equipe && x.destinos.length);
+  return result;
 }
 
 function parseDateFromWhatsApp(text) {
