@@ -1,7 +1,7 @@
 {
   "name": "App do Colaborador - Grupo 360",
   "short_name": "Colaborador 360",
-  "description": "Programação diária e comunicação interna do Grupo 360 Manutenção.",
+  "description": "Programação, informativos, campanhas e Academia 360.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,17 +1,22 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.19
+APP DO COLABORADOR 360 — VERSÃO 1.7.20
 
-AJUSTES NA TELA INICIAL
-1. Aniversariantes: os cartões da Home ficam em uma única coluna, um abaixo do outro, ocupando toda a largura disponível. A rolagem horizontal foi removida.
-2. Programação de hoje: cada cartão de equipe passa a ter contorno azul institucional #123f7b, mantendo o destaque adicional da Minha Equipe.
-3. Os atalhos e botões da Home mantêm os contornos azuis já existentes.
+NAVEGAÇÃO
+- Barra inferior: Início, Programação, Perfil e Admin (Admin somente para administradores).
+- Barra lateral: Início, Programação diária, Comunicados, Campanhas, Aniversariantes, Academia 360, Meu perfil e Administração.
+
+HOME
+- Data com cor e destaque visual mais fortes.
+- Quadro de informativos: título “Informativos da 360”.
+- Área de banners: título “Fique por dentro da 360”.
+- Atalho adicional “Academia 360”.
+
+ACADEMIA 360
+A tela inicial da Academia 360 organiza quatro áreas: Treinamentos, Tutoriais, Procedimentos internos e Materiais de apoio. Nesta versão são espaços de estruturação com indicação “Conteúdos em breve”; ainda não existe cadastro administrativo nem armazenamento de arquivos nesta área.
 
 INSTALAÇÃO
-- Esta atualização altera somente o frontend.
-- Não é necessário atualizar o Apps Script nem executar funções de configuração.
-- Extraia o ZIP e envie os arquivos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos anteriores.
-- Faça o Commit changes.
-- Feche completamente o aplicativo instalado e abra novamente com internet ativa para carregar o novo service worker/cache v1.7.19.
+1. Envie todos os arquivos deste pacote para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos antigos.
+2. Faça Commit changes.
+3. Feche completamente o aplicativo instalado e abra novamente conectado à internet.
 
-PRESERVAÇÃO
-- Não altera dados da planilha, programação publicada, banco de horas, aniversários, senhas ou perfis.
-- Não altera o fluxo de cadastro de equipes e tarefas nem os links individuais do AUVO.
+BACKEND
+Não precisa alterar Code.gs, reimplantar o Apps Script ou modificar a planilha nesta versão.

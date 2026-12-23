@@ -30,7 +30,7 @@
       <div class="splash-progress" aria-hidden="true"><span></span></div>
       <div class="splash-loading-label">Preparando seu ambiente...</div>
       <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
-      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.19</div>
+      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.20</div>
     </div>
   </section>
 
@@ -99,13 +99,14 @@
         <button type="button" data-menu-page="communications"><span>📢</span>Comunicados</button>
         <button type="button" data-menu-page="campaigns"><span>🎯</span>Campanhas</button>
         <button type="button" data-menu-page="birthdays"><span>🎂</span>Aniversariantes</button>
+        <button type="button" data-menu-page="academy"><span>🎓</span>Academia 360</button>
         <button type="button" data-menu-page="profile"><span>👤</span>Meu perfil</button>
         <button type="button" data-menu-page="admin" id="menuAdminNav" class="hidden"><span>⚙️</span>Administração</button>
       </nav>
       <div class="side-menu-foot">
         <button type="button" id="menuRefreshButton"><span>🔄</span>Atualizar informações</button>
         <button type="button" id="menuLogoutButton"><span>🚪</span>Sair do aplicativo</button>
-        <small>APP DO COLABORADOR · v1.7.19</small>
+        <small>APP DO COLABORADOR · v1.7.20</small>
       </div>
     </aside>
 
@@ -130,12 +131,12 @@
         </section>
 
         <section class="section-block two-column-block" id="homeCommunicationsSection">
-          <div class="section-heading"><div><span class="eyebrow">INFORMAÇÃO</span><h2>Últimos comunicados</h2></div><button class="text-button" data-go="communications">Ver todos</button></div>
+          <div class="section-heading"><div><span class="eyebrow">QUADRO DE INFORMATIVOS</span><h2>Informativos da 360</h2></div><button class="text-button" data-go="communications">Ver todos</button></div>
           <div id="homeCommunications" class="card-list"></div>
         </section>
 
         <section class="campaign-section" aria-label="Campanhas em destaque">
-          <div class="section-heading"><div><span class="eyebrow">FIQUE POR DENTRO</span><h2>Campanhas da 360</h2></div><button class="text-button" data-go="campaigns">Ver todas</button></div>
+          <div class="section-heading home-campaign-heading"><div><h2>Fique por dentro da 360</h2></div><button class="text-button" data-go="campaigns">Ver todas</button></div>
           <div id="campaignCarousel" class="campaign-carousel">
             <div class="campaign-empty"><span class="campaign-empty-icon" aria-hidden="true">📣</span><strong>Campanhas e novidades</strong><small>As campanhas da empresa aparecerão aqui.</small></div>
           </div>
@@ -147,6 +148,7 @@
           <button class="quick-card" data-go="communications"><span class="quick-icon" aria-hidden="true">📢</span><strong>Comunicados</strong><small>Avisos da empresa</small></button>
           <button class="quick-card" data-go="campaigns"><span class="quick-icon" aria-hidden="true">🎯</span><strong>Campanhas</strong><small>Ações e novidades</small></button>
           <button class="quick-card" data-go="birthdays"><span class="quick-icon" aria-hidden="true">🎂</span><strong>Aniversariantes</strong><small>Datas especiais</small></button>
+          <button class="quick-card" data-go="academy"><span class="quick-icon" aria-hidden="true">🎓</span><strong>Academia 360</strong><small>Treinamentos e tutoriais</small></button>
         </section>
 
         <section class="section-block">
@@ -194,6 +196,17 @@
           <div class="section-heading birthday-people-heading"><div><span class="eyebrow">PESSOAS ESPECIAIS</span><h2 id="birthdayPeopleTitle">Aniversariantes deste mês</h2><p id="birthdaySelectedSubtitle" class="muted">Toque em um dia marcado para filtrar os aniversariantes.</p></div><button type="button" id="clearBirthdayFilter" class="text-button hidden">Ver todos</button></div>
           <div id="birthdayPeopleList" class="birthday-profile-list"></div>
         </section>
+      </section>
+
+      <section id="page-academy" class="page">
+        <div class="page-title-row"><div><span class="eyebrow">APRENDIZADO E DESENVOLVIMENTO</span><h1>Academia 360</h1><p class="muted">Treinamentos, tutoriais e procedimentos para apoiar o trabalho da nossa equipe.</p></div></div>
+        <div class="academy-grid">
+          <article class="academy-category-card"><span class="academy-category-icon">🎓</span><div><h2>Treinamentos</h2><p>Capacitações, integração e orientações para as atividades da 360.</p></div><span class="academy-coming-soon">Conteúdos em breve</span></article>
+          <article class="academy-category-card"><span class="academy-category-icon">🛠️</span><div><h2>Tutoriais</h2><p>Passo a passo para utilização de ferramentas, equipamentos e sistemas.</p></div><span class="academy-coming-soon">Conteúdos em breve</span></article>
+          <article class="academy-category-card"><span class="academy-category-icon">📋</span><div><h2>Procedimentos internos</h2><p>Padrões de execução, rotinas e orientações operacionais.</p></div><span class="academy-coming-soon">Conteúdos em breve</span></article>
+          <article class="academy-category-card"><span class="academy-category-icon">📚</span><div><h2>Materiais de apoio</h2><p>Manuais, documentos e materiais de consulta da equipe.</p></div><span class="academy-coming-soon">Conteúdos em breve</span></article>
+        </div>
+        <div class="academy-note"><strong>Academia 360</strong><span>Este será o espaço de aprendizagem da empresa. Os materiais serão disponibilizados aqui pela administração.</span></div>
       </section>
 
       <section id="page-profile" class="page">
@@ -371,7 +384,6 @@ COL002;-03:45"></textarea></label>
     <nav class="bottom-nav" aria-label="Navegação principal">
       <button class="active" data-page="home"><span class="nav-icon" aria-hidden="true">🏠</span><small>Início</small></button>
       <button data-page="schedule"><span class="nav-icon" aria-hidden="true">📅</span><small>Programação</small></button>
-      <button data-page="communications"><span class="nav-icon" aria-hidden="true">📢</span><small>Avisos</small></button>
       <button data-page="profile"><span class="nav-icon" aria-hidden="true">👤</span><small>Perfil</small></button>
       <button id="adminNav" data-page="admin" class="hidden"><span class="nav-icon" aria-hidden="true">⚙️</span><small>Admin</small></button>
     </nav>
