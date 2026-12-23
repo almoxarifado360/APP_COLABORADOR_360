@@ -1,7 +1,5 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.21
+APP DO COLABORADOR 360 — VERSÃO 1.7.22
 
-- Quadro de Informativos da Home em carrossel, um aviso por vez, com troca automática em 7 segundos, setas e botão para abrir o texto integral.
-- Banner em proporção de exibição 9:16, imagem completa e sem recortes.
-- Padrão recomendado para novas artes: 1080 x 1920 px.
-
-Atualização somente do GitHub Pages. O backend Apps Script e a planilha não precisam ser alterados.
+Nova Área do Plantonista com Minha escala, Escala geral e espaços para orientações, avisos e materiais de apoio.
+Backend: lê a aba PLANTONISTAS e filtra Minha escala pelo código do colaborador autenticado.
+A atualização requer nova versão do Apps Script e substituição do frontend no GitHub Pages. Não executar rotinas de configuração ou redefinição de senhas.

@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.21 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.22 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -213,6 +213,7 @@ function goPage(page) {
   $$('.bottom-nav [data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
   if (page === 'schedule') loadSchedule($('#scheduleDate').value || todayISO());
   if (page === 'birthdays') renderBirthdayCalendar((state.initial && state.initial.aniversariantes) || []);
+  if (page === 'plantonista') renderPlantonistaArea((state.initial && state.initial.areaPlantonista) || {});
   if (page === 'admin') loadAdminData();
   if (page === 'profile') renderProfile();
   closeSideMenu();
@@ -283,6 +284,30 @@ function renderAll() {
   renderNotices(d.comunicados || [], $('#communicationsList'));
   renderProfile();
   renderMyBankHours(d.bancoHoras || null);
+  renderPlantonistaArea(d.areaPlantonista || {});
+}
+
+function renderPlantonistaArea(data) {
+  const mineHost=$('#myPlantaoList'), allHost=$('#allPlantaoList');
+  if(!mineHost||!allHost) return;
+  const today=String((data&&data.dataServidor)||(state.initial&&state.initial.dataServidor)||todayISO());
+  const mine=Array.isArray(data.minhasEscalas)?data.minhasEscalas:[];
+  const all=Array.isArray(data.escalaGeral)?data.escalaGeral:[];
+  const card=(item,isMine=false)=>{
+    const start=item.DATA_INICIO?formatDate(item.DATA_INICIO):'Data a confirmar';
+    const end=item.DATA_FIM?formatDate(item.DATA_FIM):'';
+    const period=end?(start+' a '+end):start;
+    const status=item.SITUACAO||'A CONFIRMAR';
+    const statusClass=status==='EM ANDAMENTO'?'current':(status==='PRÓXIMO'?'upcoming':'pending');
+    return `<article class="plantao-shift-card ${isMine?'mine':''}">
+      <div class="plantao-shift-top"><span class="plantao-shift-status ${statusClass}">${esc(status)}</span>${item.EQUIPE?`<span class="plantao-shift-team">${esc(item.EQUIPE)}</span>`:''}</div>
+      <h3>${esc(item.NOME||'Plantonista')}</h3>
+      <div class="plantao-shift-period"><span>📅</span><strong>${esc(period)}</strong></div>
+      ${item.OBSERVACOES?`<p>${esc(item.OBSERVACOES)}</p>`:''}
+    </article>`;
+  };
+  mineHost.innerHTML=mine.length?mine.map(x=>card(x,true)).join(''):'<div class="empty-state">Nenhum plantão está vinculado ao seu cadastro neste momento. Consulte a escala geral abaixo.</div>';
+  allHost.innerHTML=all.length?all.map(x=>card(x,false)).join(''):'<div class="empty-state">Nenhuma escala de plantão ativa ou futura cadastrada no momento. A administração poderá atualizar a aba PLANTONISTAS da planilha.</div>';
 }
 
 function campaignImageSources(campaign) {

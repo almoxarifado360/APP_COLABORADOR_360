@@ -30,7 +30,7 @@
       <div class="splash-progress" aria-hidden="true"><span></span></div>
       <div class="splash-loading-label">Preparando seu ambiente...</div>
       <div class="splash-motto">JUNTOS SOMOS MAIS FORTES</div>
-      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.21</div>
+      <div class="splash-version">APP DO COLABORADOR · VERSÃO 1.7.22</div>
     </div>
   </section>
 
@@ -100,13 +100,14 @@
         <button type="button" data-menu-page="campaigns"><span>🎯</span>Campanhas</button>
         <button type="button" data-menu-page="birthdays"><span>🎂</span>Aniversariantes</button>
         <button type="button" data-menu-page="academy"><span>🎓</span>Academia 360</button>
+        <button type="button" data-menu-page="plantonista"><span>🛎️</span>Área do Plantonista</button>
         <button type="button" data-menu-page="profile"><span>👤</span>Meu perfil</button>
         <button type="button" data-menu-page="admin" id="menuAdminNav" class="hidden"><span>⚙️</span>Administração</button>
       </nav>
       <div class="side-menu-foot">
         <button type="button" id="menuRefreshButton"><span>🔄</span>Atualizar informações</button>
         <button type="button" id="menuLogoutButton"><span>🚪</span>Sair do aplicativo</button>
-        <small>APP DO COLABORADOR · v1.7.21</small>
+        <small>APP DO COLABORADOR · v1.7.22</small>
       </div>
     </aside>
 
@@ -149,6 +150,7 @@
           <button class="quick-card" data-go="campaigns"><span class="quick-icon" aria-hidden="true">🎯</span><strong>Campanhas</strong><small>Ações e novidades</small></button>
           <button class="quick-card" data-go="birthdays"><span class="quick-icon" aria-hidden="true">🎂</span><strong>Aniversariantes</strong><small>Datas especiais</small></button>
           <button class="quick-card" data-go="academy"><span class="quick-icon" aria-hidden="true">🎓</span><strong>Academia 360</strong><small>Treinamentos e tutoriais</small></button>
+          <button class="quick-card" data-go="plantonista"><span class="quick-icon" aria-hidden="true">🛎️</span><strong>Área do Plantonista</strong><small>Escalas e informações do plantão</small></button>
         </section>
 
         <section class="section-block">
@@ -207,6 +209,31 @@
           <article class="academy-category-card"><span class="academy-category-icon">📚</span><div><h2>Materiais de apoio</h2><p>Manuais, documentos e materiais de consulta da equipe.</p></div><span class="academy-coming-soon">Conteúdos em breve</span></article>
         </div>
         <div class="academy-note"><strong>Academia 360</strong><span>Este será o espaço de aprendizagem da empresa. Os materiais serão disponibilizados aqui pela administração.</span></div>
+      </section>
+
+      <section id="page-plantonista" class="page">
+        <div class="page-title-row"><div><span class="eyebrow">PLANTÃO 360</span><h1>Área do Plantonista</h1><p class="muted">Escalas, períodos de plantão e informações importantes para a equipe.</p></div></div>
+        <section class="plantao-highlight" aria-label="Resumo da área do plantonista">
+          <div class="plantao-highlight-icon">🛎️</div>
+          <div><strong>Central do Plantão 360</strong><p>Consulte sua escala e acompanhe os próximos períodos de plantão.</p></div>
+        </section>
+        <section class="section-block">
+          <div class="section-heading"><div><span class="eyebrow">SUA PROGRAMAÇÃO</span><h2>Minha escala</h2></div></div>
+          <div id="myPlantaoList" class="card-list"><div class="loading-card">Carregando sua escala...</div></div>
+        </section>
+        <section class="section-block">
+          <div class="section-heading"><div><span class="eyebrow">EQUIPE 360</span><h2>Escala geral de plantões</h2></div></div>
+          <div id="allPlantaoList" class="card-list"><div class="loading-card">Carregando escala geral...</div></div>
+        </section>
+        <section class="section-block">
+          <div class="section-heading"><div><span class="eyebrow">APOIO OPERACIONAL</span><h2>Outros assuntos do plantão</h2></div></div>
+          <div class="plantao-topic-grid">
+            <article class="plantao-topic-card"><span>📋</span><div><strong>Orientações e procedimentos</strong><small>Rotinas, responsabilidades e instruções do plantão.</small></div><em>Espaço reservado</em></article>
+            <article class="plantao-topic-card"><span>📣</span><div><strong>Avisos do plantão</strong><small>Informações específicas para os períodos de plantão.</small></div><em>Espaço reservado</em></article>
+            <article class="plantao-topic-card"><span>📚</span><div><strong>Materiais de apoio</strong><small>Documentos e referências úteis para a equipe.</small></div><em>Espaço reservado</em></article>
+          </div>
+        </section>
+        <p class="plantao-footnote">A escala exibida nesta área é alimentada pela administração na aba PLANTONISTAS da base do aplicativo.</p>
       </section>
 
       <section id="page-profile" class="page">

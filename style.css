@@ -646,3 +646,54 @@ body.menu-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   #homeCommunications .home-notice-card{transition:none}
 }
+
+
+/* v1.7.22 — Área do Plantonista */
+#page-home .quick-card[data-go="academy"],
+#page-home .quick-card[data-go="plantonista"]{
+  grid-column:auto;
+  min-height:108px;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:0;
+  padding:13px;
+}
+#page-home .quick-card[data-go="academy"] .quick-icon,
+#page-home .quick-card[data-go="plantonista"] .quick-icon{
+  flex:0 0 auto;
+  margin:0 0 7px;
+}
+#page-home .quick-card[data-go="academy"] strong,
+#page-home .quick-card[data-go="plantonista"] strong{font-size:13px}
+#page-home .quick-card[data-go="academy"] small,
+#page-home .quick-card[data-go="plantonista"] small{margin-top:2px}
+.plantao-highlight{
+  display:flex;align-items:center;gap:13px;padding:15px;margin-bottom:18px;
+  background:linear-gradient(115deg,#123f7b,#1765a5);color:#fff;border-radius:17px;
+  box-shadow:0 5px 16px rgba(18,63,123,.16)
+}
+.plantao-highlight-icon{width:48px;height:48px;flex:0 0 auto;display:grid;place-items:center;
+  border-radius:14px;background:rgba(255,255,255,.16);font-size:27px}
+.plantao-highlight strong{font-size:15px;font-weight:900}
+.plantao-highlight p{margin:3px 0 0;color:#e4f2ff;font-size:12px}
+.plantao-shift-card{background:#fff;border:1.5px solid #123f7b;border-radius:15px;padding:13px;
+  box-shadow:0 2px 8px rgba(20,45,76,.045)}
+.plantao-shift-card.mine{border-width:2px;box-shadow:0 4px 13px rgba(18,63,123,.10)}
+.plantao-shift-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.plantao-shift-status{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:9px;font-weight:900;letter-spacing:.35px}
+.plantao-shift-status.current{background:#dcfce7;color:#166534}
+.plantao-shift-status.upcoming{background:#e4f1ff;color:#15569a}
+.plantao-shift-status.pending{background:#fff4d6;color:#8a5b00}
+.plantao-shift-team{font-size:10px;font-weight:800;color:#5d7188}
+.plantao-shift-card h3{margin:0 0 7px;color:#123f7b;font-size:15px;font-weight:900}
+.plantao-shift-period{display:flex;align-items:center;gap:7px;color:#344b66;font-size:12px}
+.plantao-shift-card p{margin:8px 0 0;padding-top:8px;border-top:1px solid #edf1f6;color:#5c6d80;font-size:11px;white-space:pre-wrap}
+.plantao-topic-grid{display:grid;grid-template-columns:1fr;gap:9px}
+.plantao-topic-card{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:start;background:#fff;
+  border:1.5px solid #123f7b;border-radius:14px;padding:12px}
+.plantao-topic-card>span{width:36px;height:36px;display:grid;place-items:center;background:#eaf3ff;border-radius:10px;font-size:21px}
+.plantao-topic-card strong{display:block;color:#123f7b;font-size:13px}
+.plantao-topic-card small{display:block;color:#64748b;font-size:11px;margin-top:3px}
+.plantao-topic-card em{grid-column:2;color:#8b99a9;font-size:9px;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.plantao-footnote{font-size:10px;color:#8391a2;margin:12px 2px 0}
+@media(min-width:650px){.plantao-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -1,7 +1,7 @@
 {
   "name": "App do Colaborador - Grupo 360",
   "short_name": "Colaborador 360",
-  "description": "Programação, informativos, campanhas e Academia 360.",
+  "description": "Programação, informativos, campanhas, Academia 360 e Área do Plantonista.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,17 @@
   "background_color": "#edf3f9",
   "theme_color": "#123f7b",
   "icons": [
-    {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},
-    {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

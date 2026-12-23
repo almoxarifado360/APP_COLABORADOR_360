@@ -1,0 +1,30 @@
+APP DO COLABORADOR 360 — VERSÃO 1.7.22
+
+NOVIDADE — ÁREA DO PLANTONISTA
+- Novo atalho “Área do Plantonista” na Home, ao lado da Academia 360.
+- Novo item correspondente no menu lateral.
+- A página apresenta “Minha escala”, “Escala geral de plantões” e espaços para orientações/procedimentos, avisos e materiais de apoio.
+- Os dados de escala são lidos da aba PLANTONISTAS já existente na planilha.
+- A página mostra nome, equipe, período, observações e situação do plantão. Telefones e outros dados de contato não são expostos.
+- “Minha escala” é filtrada pelo código do colaborador autenticado. “Escala geral” apresenta os plantões ativos/futuros.
+- Períodos encerrados deixam de aparecer na escala corrente. Os dados históricos permanecem na planilha.
+
+ATUALIZAÇÃO DO APPS SCRIPT
+1. Abra o Apps Script do APP DO COLABORADOR 360.
+2. Substitua o conteúdo de Code.gs pelo arquivo Code.gs_APP_COLABORADOR_360_v1.7.14.gs.
+3. Salve.
+4. Vá em Implantar → Gerenciar implantações → Editar → Nova versão → Implantar.
+5. Mantenha “Executar como: Eu”, “Quem pode acessar: Qualquer pessoa” e a mesma URL /exec.
+6. NÃO execute configurarAppColaborador() nem funções de redefinição de senhas.
+7. A aba PLANTONISTAS já existe no modelo. Preencha/atualize nela as colunas CODIGO_COLABORADOR, NOME, EQUIPE, DATA_INICIO, DATA_FIM, ATIVO e OBSERVACOES. Datas podem ser datas do Sheets ou DD/MM/AAAA.
+
+ATUALIZAÇÃO DO GITHUB PAGES
+1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.22.zip.
+2. Envie todos os arquivos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os anteriores.
+3. Faça Commit changes.
+4. Feche completamente o aplicativo e abra novamente com internet ativa.
+
+NOTAS
+- A área não usa nem altera o APP DA FROTA 360.
+- Os espaços de orientações, avisos e materiais estão preparados para receber conteúdos numa próxima etapa.
+- Nenhum telefone, CPF ou outro dado de contato é mostrado na área pública do plantão.
