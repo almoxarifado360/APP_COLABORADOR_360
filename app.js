@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.20 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.21 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -9,6 +9,9 @@ const state = {
   scheduleScope: 'all',
   carouselIndex: 0,
   carouselTimer: null,
+  homeNoticeItems: [],
+  homeNoticeIndex: 0,
+  noticeCarouselTimer: null,
   pendingPost: null,
   postBusy: false,
   currentPage: 'home',
@@ -272,7 +275,7 @@ function renderAll() {
   $('#adminNav').classList.toggle('hidden', !d.admin);
   renderCarousel(d.campanhas || []);
   renderScheduleCards(d.programacoes || [], $('#homeSchedule'));
-  renderNotices(d.comunicados || [], $('#homeCommunications'));
+  renderHomeNoticesCarousel(d.comunicados || []);
   const currentBirthdayMonth = Number(state.birthdayMonth) || new Date().getMonth() + 1;
   renderBirthdays((d.aniversariantes || []).filter(b => Number(b.mes) === currentBirthdayMonth), $('#homeBirthdays'), true);
   renderBirthdayCalendar(d.aniversariantes || []);
@@ -397,6 +400,57 @@ function scheduleReminderHtml() {
 function renderNotices(items, host) {
   if (!items || !items.length) { host.innerHTML='<div class="empty-state">Nenhum comunicado disponível.</div>'; return; }
   host.innerHTML = items.map(n=>`<article class="notice-card"><div class="notice-icon">${noticeIcon(n.CATEGORIA)}</div><div class="notice-copy"><h3>${esc(n.TITULO)}</h3><p>${esc(n.TEXTO)}</p><div class="notice-meta">${esc(n.CATEGORIA || 'Comunicado')} · publicado em ${formatDate(n.DATA_INICIO)}</div></div><button class="notice-read" data-read="${esc(n.ID)}" aria-label="Confirmar leitura">✓</button></article>`).join('');
+}
+function renderHomeNoticesCarousel(items) {
+  state.homeNoticeItems = Array.isArray(items) ? items.slice() : [];
+  state.homeNoticeIndex = Math.min(state.homeNoticeIndex, Math.max(0, state.homeNoticeItems.length - 1));
+  clearInterval(state.noticeCarouselTimer);
+  drawHomeNotice();
+  if (state.homeNoticeItems.length > 1) {
+    state.noticeCarouselTimer = setInterval(() => {
+      state.homeNoticeIndex = (state.homeNoticeIndex + 1) % state.homeNoticeItems.length;
+      drawHomeNotice();
+    }, 7000);
+  }
+}
+function drawHomeNotice() {
+  const host = $('#homeCommunications');
+  if (!host) return;
+  const items = state.homeNoticeItems;
+  if (!items.length) {
+    host.innerHTML = '<div class="empty-state">Nenhum informativo disponível.</div>';
+    return;
+  }
+  const n = items[state.homeNoticeIndex] || items[0];
+  const controls = items.length > 1 ? `
+    <div class="home-notice-controls" aria-label="Navegação dos informativos">
+      <button type="button" data-home-notice-step="-1" aria-label="Informativo anterior">‹</button>
+      <span>${state.homeNoticeIndex + 1} de ${items.length}</span>
+      <button type="button" data-home-notice-step="1" aria-label="Próximo informativo">›</button>
+    </div>` : '';
+  host.innerHTML = `
+    <article class="notice-card home-notice-card">
+      <div class="notice-icon">${noticeIcon(n.CATEGORIA)}</div>
+      <div class="notice-copy">
+        <h3>${esc(n.TITULO)}</h3>
+        <p>${esc(n.TEXTO)}</p>
+        <div class="notice-meta">${esc(n.CATEGORIA || 'Comunicado')} · publicado em ${formatDate(n.DATA_INICIO)}</div>
+        <button type="button" class="home-notice-open" data-home-notice-open>Ver comunicado completo</button>
+      </div>
+      <button class="notice-read" data-read="${esc(n.ID)}" aria-label="Confirmar leitura">✓</button>
+    </article>
+    ${controls}`;
+}
+function moveHomeNotice(step) {
+  const total = state.homeNoticeItems.length;
+  if (total < 2) return;
+  state.homeNoticeIndex = (state.homeNoticeIndex + step + total) % total;
+  drawHomeNotice();
+  clearInterval(state.noticeCarouselTimer);
+  state.noticeCarouselTimer = setInterval(() => {
+    state.homeNoticeIndex = (state.homeNoticeIndex + 1) % total;
+    drawHomeNotice();
+  }, 7000);
 }
 function noticeIcon(category) {
   const c=norm(category);

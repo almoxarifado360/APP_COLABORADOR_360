@@ -1,22 +1,7 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.20
+APP DO COLABORADOR 360 — VERSÃO 1.7.21
 
-NAVEGAÇÃO
-- Barra inferior: Início, Programação, Perfil e Admin (Admin somente para administradores).
-- Barra lateral: Início, Programação diária, Comunicados, Campanhas, Aniversariantes, Academia 360, Meu perfil e Administração.
+- Quadro de Informativos da Home em carrossel, um aviso por vez, com troca automática em 7 segundos, setas e botão para abrir o texto integral.
+- Banner em proporção de exibição 9:16, imagem completa e sem recortes.
+- Padrão recomendado para novas artes: 1080 x 1920 px.
 
-HOME
-- Data com cor e destaque visual mais fortes.
-- Quadro de informativos: título “Informativos da 360”.
-- Área de banners: título “Fique por dentro da 360”.
-- Atalho adicional “Academia 360”.
-
-ACADEMIA 360
-A tela inicial da Academia 360 organiza quatro áreas: Treinamentos, Tutoriais, Procedimentos internos e Materiais de apoio. Nesta versão são espaços de estruturação com indicação “Conteúdos em breve”; ainda não existe cadastro administrativo nem armazenamento de arquivos nesta área.
-
-INSTALAÇÃO
-1. Envie todos os arquivos deste pacote para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos antigos.
-2. Faça Commit changes.
-3. Feche completamente o aplicativo instalado e abra novamente conectado à internet.
-
-BACKEND
-Não precisa alterar Code.gs, reimplantar o Apps Script ou modificar a planilha nesta versão.
+Atualização somente do GitHub Pages. O backend Apps Script e a planilha não precisam ser alterados.

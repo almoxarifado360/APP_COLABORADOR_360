@@ -544,3 +544,105 @@ body.menu-open{overflow:hidden}
 #page-home .quick-card[data-go="academy"] .quick-icon{flex:0 0 38px;margin:0}
 #page-home .quick-card[data-go="academy"] strong{font-size:14px}
 #page-home .quick-card[data-go="academy"] small{margin-top:1px}
+
+
+/* v1.7.21 — Home: quadro de informativos rotativo e banners padronizados em 9:16 */
+#homeCommunications.home-notice-carousel{
+  display:grid;
+  gap:7px;
+  min-width:0;
+}
+#homeCommunications .home-notice-card{
+  min-width:0;
+  min-height:150px;
+  align-items:flex-start;
+  padding:12px;
+  gap:10px;
+}
+#homeCommunications .home-notice-card .notice-copy{
+  min-width:0;
+  flex:1;
+}
+#homeCommunications .home-notice-card .notice-copy p{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+  margin-bottom:7px;
+}
+#homeCommunications .home-notice-card .notice-meta{
+  font-size:10px;
+}
+#homeCommunications .home-notice-open{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:7px;
+  padding:6px 10px;
+  border:1.5px solid #123f7b;
+  border-radius:999px;
+  background:rgba(255,255,255,.72);
+  color:#123f7b;
+  font-size:10px;
+  font-weight:900;
+}
+#homeCommunications .home-notice-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  min-height:30px;
+  color:#627893;
+  font-size:10px;
+  font-weight:850;
+}
+#homeCommunications .home-notice-controls button{
+  width:27px;
+  height:27px;
+  display:grid;
+  place-items:center;
+  border:1.5px solid #123f7b;
+  border-radius:50%;
+  background:#fff;
+  color:#123f7b;
+  font-size:19px;
+  line-height:1;
+  padding:0 0 2px;
+}
+#homeCommunications .home-notice-controls button:active{
+  background:#e7f1ff;
+}
+#campaignCarousel.poster-carousel{
+  width:min(100%,480px);
+  aspect-ratio:9 / 16;
+  min-height:0;
+  height:auto;
+  margin-inline:auto;
+  background:#071a31;
+}
+#campaignCarousel.poster-carousel .campaign-slide,
+#campaignCarousel.poster-carousel .campaign-poster-frame{
+  width:100%;
+  height:100%;
+  min-height:0;
+}
+#campaignCarousel.poster-carousel .campaign-poster-frame{
+  aspect-ratio:auto;
+}
+#campaignCarousel.poster-carousel .campaign-poster{
+  width:100%;
+  height:100%;
+  max-height:none;
+  object-fit:contain;
+  object-position:center;
+}
+@media(max-width:520px){
+  #campaignCarousel.poster-carousel{
+    width:100%;
+    max-width:480px;
+    aspect-ratio:9 / 16;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  #homeCommunications .home-notice-card{transition:none}
+}

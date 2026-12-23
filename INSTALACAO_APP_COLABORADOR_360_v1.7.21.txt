@@ -1,0 +1,24 @@
+APP DO COLABORADOR 360 — VERSÃO 1.7.21
+
+ALTERAÇÕES
+1. O Quadro de Informativos na Home agora é rotativo: exibe um comunicado por vez, avança automaticamente a cada 7 segundos e tem setas para navegação manual.
+2. O texto de cada informativo na Home fica resumido em até três linhas; o botão “Ver comunicado completo” abre a página Comunicados, onde o texto integral continua disponível.
+3. A área de banners da Home foi padronizada na proporção 9:16. A imagem é exibida inteira com object-fit: contain, sem cortar logotipo, textos ou elementos.
+4. O banner mantém largura máxima de 480 px para preservar a leitura em telas maiores e adaptar-se à largura do celular.
+
+PUBLICAÇÃO
+- Esta atualização é somente frontend.
+- Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.21.zip.
+- Envie todos os arquivos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os anteriores.
+- Faça Commit changes.
+- Feche completamente o aplicativo instalado e abra novamente conectado à internet.
+- O service worker foi atualizado para o cache v1.7.21.
+
+NÃO É NECESSÁRIO
+- Alterar Code.gs ou criar nova implantação do Apps Script.
+- Executar configurarAppColaborador().
+- Alterar planilha, senhas, cadastro de colaboradores ou banco de horas.
+
+PADRÃO DAS ARTES
+Para artes criadas futuramente, use 1080 x 1920 px (proporção 9:16), em PNG ou JPG.
+Artes em outra proporção também serão exibidas inteiras, com áreas de respiro quando necessário, sem corte.

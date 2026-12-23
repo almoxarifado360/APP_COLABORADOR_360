@@ -1,4 +1,4 @@
-APP DO COLABORADOR 360 — VERSÃO 1.7.20
+APP DO COLABORADOR 360 — VERSÃO 1.7.21
 
 ALTERAÇÕES DE NAVEGAÇÃO E HOME
 - Barra inferior simplificada para Início, Programação, Perfil e Admin (Admin permanece visível apenas para administradores).
@@ -12,10 +12,10 @@ ACADEMIA 360
 Esta versão cria a navegação e a estrutura visual inicial. Os cartões mostram “Conteúdos em breve”; o cadastro administrativo de vídeos, PDFs e treinamentos será uma etapa posterior e ainda não está ligado ao banco de dados.
 
 INSTALAÇÃO
-1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.20.zip.
+1. Extraia GITHUB_PAGES_APP_COLABORADOR_360_v1.7.21.zip.
 2. Envie todos os arquivos extraídos para a raiz do repositório almoxarifado360/APP_COLABORADOR_360, substituindo os arquivos anteriores.
 3. Faça Commit changes.
-4. Feche completamente o aplicativo instalado e abra novamente com internet ativa. O service worker usa o cache v1.7.20.
+4. Feche completamente o aplicativo instalado e abra novamente com internet ativa. O service worker usa o cache v1.7.21.
 5. Não é necessário alterar o Code.gs, reimplantar o Apps Script ou modificar a planilha.
 
 SEGURANÇA
