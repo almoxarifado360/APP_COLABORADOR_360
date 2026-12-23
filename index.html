@@ -107,7 +107,7 @@
       <div class="side-menu-foot">
         <button type="button" id="menuRefreshButton"><span>🔄</span>Atualizar informações</button>
         <button type="button" id="menuLogoutButton"><span>🚪</span>Sair do aplicativo</button>
-        <small>APP DO COLABORADOR · v1.7.22</small>
+        <small>APP DO COLABORADOR · v1.7.23</small>
       </div>
     </aside>
 
@@ -212,28 +212,40 @@
       </section>
 
       <section id="page-plantonista" class="page">
-        <div class="page-title-row"><div><span class="eyebrow">PLANTÃO 360</span><h1>Área do Plantonista</h1><p class="muted">Escalas, períodos de plantão e informações importantes para a equipe.</p></div></div>
+        <div class="page-title-row"><div><span class="eyebrow">PLANTÃO 360</span><h1>Área do Plantonista</h1><p class="muted">Consulte quem está responsável pelo plantão em cada dia.</p></div></div>
         <section class="plantao-highlight" aria-label="Resumo da área do plantonista">
           <div class="plantao-highlight-icon">🛎️</div>
-          <div><strong>Central do Plantão 360</strong><p>Consulte sua escala e acompanhe os próximos períodos de plantão.</p></div>
+          <div><strong>Central do Plantão 360</strong><p>A escala diária é atualizada pela administração. Selecione um dia para consultar o responsável.</p></div>
+        </section>
+        <section class="panel-card plantao-calendar-panel">
+          <div class="plantao-calendar-header"><div><span class="eyebrow">ESCALA MENSAL</span><h2 id="plantaoCalendarTitle">Dezembro 2026</h2></div><div class="birthday-month-nav"><button type="button" data-plantao-month="-1" aria-label="Mês anterior">‹</button><button type="button" data-plantao-month="1" aria-label="Próximo mês">›</button></div></div>
+          <div id="plantaoCalendarGrid" class="plantao-calendar-grid"></div>
+          <div class="plantao-calendar-legend"><span><i></i> Dia com plantão</span><span><b></b> Hoje</span><em>Toque em uma data para ver o responsável.</em></div>
         </section>
         <section class="section-block">
-          <div class="section-heading"><div><span class="eyebrow">SUA PROGRAMAÇÃO</span><h2>Minha escala</h2></div></div>
-          <div id="myPlantaoList" class="card-list"><div class="loading-card">Carregando sua escala...</div></div>
+          <div class="section-heading"><div><span class="eyebrow">DATA SELECIONADA</span><h2>Responsável pelo plantão</h2></div></div>
+          <div id="plantaoDayDetails" class="plantao-day-details"><div class="loading-card">Carregando escala...</div></div>
         </section>
         <section class="section-block">
-          <div class="section-heading"><div><span class="eyebrow">EQUIPE 360</span><h2>Escala geral de plantões</h2></div></div>
-          <div id="allPlantaoList" class="card-list"><div class="loading-card">Carregando escala geral...</div></div>
+          <div class="section-heading"><div><span class="eyebrow">SUA ESCALA</span><h2>Próximo plantão</h2></div></div>
+          <div id="plantaoMineSummary"></div>
+        </section>
+        <section class="section-block">
+          <div class="section-heading"><div><span class="eyebrow">PRÓXIMOS DIAS</span><h2>Próximos plantões</h2></div></div>
+          <div id="plantaoUpcomingList" class="plantao-upcoming-list"></div>
+        </section>
+        <section class="section-block">
+          <div class="section-heading"><div><span class="eyebrow">EQUIPE CADASTRADA</span><h2>Plantonistas ativos</h2></div></div>
+          <div id="plantaoRosterInfo" class="plantao-roster-list"></div>
         </section>
         <section class="section-block">
           <div class="section-heading"><div><span class="eyebrow">APOIO OPERACIONAL</span><h2>Outros assuntos do plantão</h2></div></div>
           <div class="plantao-topic-grid">
-            <article class="plantao-topic-card"><span>📋</span><div><strong>Orientações e procedimentos</strong><small>Rotinas, responsabilidades e instruções do plantão.</small></div><em>Espaço reservado</em></article>
-            <article class="plantao-topic-card"><span>📣</span><div><strong>Avisos do plantão</strong><small>Informações específicas para os períodos de plantão.</small></div><em>Espaço reservado</em></article>
-            <article class="plantao-topic-card"><span>📚</span><div><strong>Materiais de apoio</strong><small>Documentos e referências úteis para a equipe.</small></div><em>Espaço reservado</em></article>
+            <article class="plantao-topic-card"><span>📋</span><div><strong>Orientações e procedimentos</strong><small>Rotinas, responsabilidades e instruções do plantão.</small></div><em>Conteúdos em breve</em></article>
+            <article class="plantao-topic-card"><span>📣</span><div><strong>Avisos do plantão</strong><small>Informações específicas para os períodos de plantão.</small></div><em>Conteúdos em breve</em></article>
+            <article class="plantao-topic-card"><span>📚</span><div><strong>Materiais de apoio</strong><small>Documentos e referências úteis para a equipe.</small></div><em>Conteúdos em breve</em></article>
           </div>
         </section>
-        <p class="plantao-footnote">A escala exibida nesta área é alimentada pela administração na aba PLANTONISTAS da base do aplicativo.</p>
       </section>
 
       <section id="page-profile" class="page">
@@ -280,6 +292,7 @@
           <button data-admin-tab="campaigns">Campanhas</button>
           <button data-admin-tab="communications">Comunicados</button>
           <button data-admin-tab="people">Colaboradores</button>
+          <button data-admin-tab="plantao">Plantão</button>
           <button data-admin-tab="bankhours">Banco de horas</button>
           <button data-admin-tab="fleet">Equipes e veículos</button>
           <button data-admin-tab="reads">Leituras</button>
@@ -346,6 +359,21 @@
             </form>
           </div>
           <div class="panel-card"><h2>Colaboradores cadastrados</h2><div id="adminPeopleList" class="admin-record-list"></div></div>
+        </div>
+
+        <div id="admin-plantao" class="admin-panel">
+          <div class="panel-card">
+            <div class="form-title-row"><div><h2>Atualizar escala de plantão</h2><p class="muted">Selecione o plantonista e o período. O sistema cria um registro para cada dia, respeitando os dias úteis quando essa opção estiver marcada.</p></div></div>
+            <form id="plantaoScheduleForm" class="stack">
+              <label>Plantonista<select name="codigoColaborador" id="plantaoPersonSelect" required><option value="">Carregando plantonistas...</option></select></label>
+              <div class="form-grid"><label>Data inicial<input type="date" name="inicio" id="plantaoRangeStart" required></label><label>Data final<input type="date" name="fim" id="plantaoRangeEnd" required></label></div>
+              <label class="plantao-checkbox-label"><input type="checkbox" id="plantaoWeekdaysOnly" checked> Somente dias úteis (segunda a sexta)</label>
+              <label>Observações (opcional)<input name="observacoes" placeholder="Ex.: Plantão de Natal / cobertura especial"></label>
+              <button class="btn btn-primary" type="submit">Salvar período de plantão</button>
+            </form>
+          </div>
+          <div class="panel-card"><h2>Plantonistas cadastrados</h2><p class="muted">Integrantes vinculados ao cadastro de colaboradores.</p><div id="adminPlantaoRoster" class="admin-record-list"></div></div>
+          <div class="panel-card"><h2>Escala diária cadastrada</h2><p class="muted">Cada linha representa um dia e seu responsável. Para corrigir um dia, exclua-o e salve o período correto.</p><div id="adminPlantaoScheduleList" class="admin-record-list"></div></div>
         </div>
 
         <div id="admin-bankhours" class="admin-panel">

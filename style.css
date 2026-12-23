@@ -697,3 +697,58 @@ body.menu-open{overflow:hidden}
 .plantao-topic-card em{grid-column:2;color:#8b99a9;font-size:9px;font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
 .plantao-footnote{font-size:10px;color:#8391a2;margin:12px 2px 0}
 @media(min-width:650px){.plantao-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* v1.7.23 — Calendário diário da Área do Plantonista */
+.plantao-calendar-panel{padding:15px;border:1.5px solid #123f7b;border-radius:17px;background:#fff}
+.plantao-calendar-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.plantao-calendar-header h2{margin:3px 0 0;color:#123f7b;font-size:19px;text-transform:capitalize}
+.plantao-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.plantao-weekday{text-align:center;color:#71839a;font-size:9px;font-weight:900;padding:4px 0}
+.plantao-day-empty{min-height:58px}
+.plantao-day{min-width:0;min-height:61px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 2px;border:1px solid #e1eaf4;border-radius:10px;background:#f7fafd;color:#344b66}
+.plantao-day strong{font-size:13px;font-weight:900}
+.plantao-day small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#123f7b;font-size:8px;font-weight:850}
+.plantao-day.has-shift{background:#e9f3ff;border:1.5px solid #123f7b}
+.plantao-day.is-today{box-shadow:inset 0 0 0 2px #00a8e8}
+.plantao-day.selected{background:#123f7b;color:#fff;border-color:#123f7b}
+.plantao-day.selected small{color:#fff}
+.plantao-day.mine:not(.selected){background:#e9f8ef;border-color:#27834c}
+.plantao-calendar-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;color:#6e8096;font-size:10px}
+.plantao-calendar-legend span{display:inline-flex;align-items:center;gap:5px}
+.plantao-calendar-legend i{width:9px;height:9px;border-radius:3px;background:#123f7b}
+.plantao-calendar-legend b{width:9px;height:9px;border-radius:50%;background:#00a8e8}
+.plantao-calendar-legend em{font-style:normal;color:#8b98a8}
+.plantao-day-details{display:grid;gap:8px}
+.plantao-selected-head{display:grid;gap:4px;margin-bottom:3px}
+.plantao-selected-head strong{color:#123f7b;font-size:14px;text-transform:capitalize}
+.plantao-assignment-card{display:flex;align-items:center;gap:10px;padding:13px;border:1.5px solid #123f7b;border-radius:14px;background:#fff}
+.plantao-assignment-card.mine{background:#f2fbf5;border-color:#23834a}
+.plantao-assignment-avatar{width:42px;height:42px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;background:#123f7b;color:#fff;font-size:12px;font-weight:900}
+.plantao-assignment-copy{min-width:0;flex:1;display:grid;gap:3px}
+.plantao-assignment-copy strong{color:#123f7b;font-size:14px}
+.plantao-assignment-copy small{color:#6e8096;font-size:10px}
+.plantao-assignment-copy p{margin:3px 0 0;color:#5b6d80;font-size:11px}
+.plantao-assignment-status{flex:0 0 auto;padding:5px 7px;border-radius:999px;background:#e9f3ff;color:#123f7b;font-size:8px;font-weight:900}
+.plantao-day-empty-detail{display:grid;gap:5px;padding:16px;border:1px dashed #b9c9db;border-radius:13px;background:#f8fbff;color:#6a7e95;font-size:12px}
+.plantao-day-empty-detail strong{color:#123f7b;font-size:14px;text-transform:capitalize}
+.plantao-next-card{display:grid;gap:5px;padding:14px;border:1.5px solid #123f7b;border-radius:14px;background:#fff}
+.plantao-next-card>strong{font-size:15px;color:#123f7b;text-transform:capitalize}
+.plantao-next-card>b{color:#334b67;font-size:13px}
+.plantao-next-card small{color:#78899c;font-size:11px}
+.plantao-upcoming-list{display:grid;gap:7px}
+.plantao-upcoming-row{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid #123f7b;border-radius:12px;background:#fff}
+.plantao-upcoming-row.mine{border-color:#23834a;background:#f3fbf5}
+.plantao-upcoming-date{width:40px;height:42px;flex:0 0 auto;display:grid;place-content:center;text-align:center;border-radius:9px;background:#e9f3ff;color:#123f7b}
+.plantao-upcoming-date strong{font-size:15px;line-height:1}
+.plantao-upcoming-date small{font-size:9px;text-transform:uppercase}
+.plantao-upcoming-row>div:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}
+.plantao-upcoming-row>div:nth-child(2) strong{font-size:12px;color:#123f7b}
+.plantao-upcoming-row>div:nth-child(2) small{font-size:9px;color:#78899c}
+.plantao-upcoming-row>span{font-size:8px;font-weight:900;color:#657a92}
+.plantao-roster-list{display:flex;gap:7px;flex-wrap:wrap}
+.plantao-roster-chip{padding:7px 10px;border:1px solid #123f7b;border-radius:999px;background:#fff;color:#123f7b;font-size:10px;font-weight:850}
+.plantao-checkbox-label{display:flex;flex-direction:row;align-items:center;gap:8px;color:#49617c;font-size:12px;font-weight:800}
+.plantao-checkbox-label input{width:17px;height:17px;accent-color:#123f7b}
+.plantao-admin-active{padding:4px 7px;border-radius:999px;background:#e5f8ed;color:#16834b;font-size:9px;font-weight:900}
+@media(max-width:420px){.plantao-calendar-grid{gap:3px}.plantao-day{min-height:55px;padding:5px 1px}.plantao-day small{font-size:7px}.plantao-calendar-legend{font-size:9px;gap:8px}}

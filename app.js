@@ -1,4 +1,4 @@
-/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.22 */
+/* APP DO COLABORADOR 360 — frontend GitHub Pages · v1.7.23 */
 const API_URL = 'https://script.google.com/macros/s/AKfycbwFGQWpTI6pHIsOl7HL9zIvok9VU2iSEyZMRbv95qQdQpGf_G8CSf1blLsQ3IUwFcu0qQ/exec';
 const APP_SOURCE = 'APP_COLABORADOR_360';
 const state = {
@@ -22,7 +22,9 @@ const state = {
   birthdayMonth: new Date().getMonth() + 1,
   birthdayYear: new Date().getFullYear(),
   birthdayReferenceDate: '',
-  birthdaySelectedDay: null
+  birthdaySelectedDay: null,
+  plantaoMonth: new Date(),
+  plantaoSelectedDate: ''
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -234,6 +236,7 @@ async function loadInitial() {
     const result = await apiGet('dadosIniciais', {token:state.token, data:todayISO()});
     if (!result || !result.sucesso) throw new Error(result && result.erro || 'Não foi possível carregar os dados.');
     state.initial = result;
+    syncPlantaoReferenceDate(result.dataServidor || todayISO());
     syncBirthdayReferenceDate(result.dataServidor || result.data || todayISO());
     state.user = result.usuario;
     state.profile = null; state.profilePromise = null;
@@ -256,7 +259,7 @@ async function refreshAll() {
   try {
     const result = await apiGet('dadosIniciais', {token:state.token, data:todayISO()});
     if (!result || !result.sucesso) throw new Error(result && result.erro || 'Falha ao atualizar.');
-    state.initial = result; syncBirthdayReferenceDate(result.dataServidor || result.data || todayISO()); state.user = result.usuario; state.profile = null; state.profilePromise = null; renderAll();
+    state.initial = result; syncPlantaoReferenceDate(result.dataServidor || todayISO()); syncBirthdayReferenceDate(result.dataServidor || result.data || todayISO()); state.user = result.usuario; state.profile = null; state.profilePromise = null; renderAll();
     if (state.currentPage === 'schedule') await loadSchedule($('#scheduleDate').value || todayISO());
     if (state.currentPage === 'admin' && state.user.perfil === 'ADMIN') await loadAdminData();
     showToast('Informações atualizadas.');
@@ -287,27 +290,72 @@ function renderAll() {
   renderPlantonistaArea(d.areaPlantonista || {});
 }
 
+function syncPlantaoReferenceDate(value) {
+  const parts=String(value||todayISO()).split('-').map(Number);
+  if(parts.length!==3||!parts[0]||!parts[1]||!parts[2]) return;
+  state.plantaoMonth=new Date(parts[0],parts[1]-1,1,12);
+  state.plantaoSelectedDate=`${parts[0]}-${String(parts[1]).padStart(2,'0')}-${String(parts[2]).padStart(2,'0')}`;
+}
+function shiftPlantaoMonth(delta) {
+  const ref=state.plantaoMonth||new Date();
+  state.plantaoMonth=new Date(ref.getFullYear(),ref.getMonth()+delta,1,12);
+  renderPlantonistaArea((state.initial&&state.initial.areaPlantonista)||{});
+}
 function renderPlantonistaArea(data) {
-  const mineHost=$('#myPlantaoList'), allHost=$('#allPlantaoList');
-  if(!mineHost||!allHost) return;
+  const calendar=$('#plantaoCalendarGrid'), title=$('#plantaoCalendarTitle'), detail=$('#plantaoDayDetails');
+  if(!calendar||!title||!detail) return;
   const today=String((data&&data.dataServidor)||(state.initial&&state.initial.dataServidor)||todayISO());
-  const mine=Array.isArray(data.minhasEscalas)?data.minhasEscalas:[];
   const all=Array.isArray(data.escalaGeral)?data.escalaGeral:[];
-  const card=(item,isMine=false)=>{
-    const start=item.DATA_INICIO?formatDate(item.DATA_INICIO):'Data a confirmar';
-    const end=item.DATA_FIM?formatDate(item.DATA_FIM):'';
-    const period=end?(start+' a '+end):start;
-    const status=item.SITUACAO||'A CONFIRMAR';
-    const statusClass=status==='EM ANDAMENTO'?'current':(status==='PRÓXIMO'?'upcoming':'pending');
-    return `<article class="plantao-shift-card ${isMine?'mine':''}">
-      <div class="plantao-shift-top"><span class="plantao-shift-status ${statusClass}">${esc(status)}</span>${item.EQUIPE?`<span class="plantao-shift-team">${esc(item.EQUIPE)}</span>`:''}</div>
-      <h3>${esc(item.NOME||'Plantonista')}</h3>
-      <div class="plantao-shift-period"><span>📅</span><strong>${esc(period)}</strong></div>
-      ${item.OBSERVACOES?`<p>${esc(item.OBSERVACOES)}</p>`:''}
-    </article>`;
-  };
-  mineHost.innerHTML=mine.length?mine.map(x=>card(x,true)).join(''):'<div class="empty-state">Nenhum plantão está vinculado ao seu cadastro neste momento. Consulte a escala geral abaixo.</div>';
-  allHost.innerHTML=all.length?all.map(x=>card(x,false)).join(''):'<div class="empty-state">Nenhuma escala de plantão ativa ou futura cadastrada no momento. A administração poderá atualizar a aba PLANTONISTAS da planilha.</div>';
+  const mine=Array.isArray(data.minhasEscalas)?data.minhasEscalas:[];
+  const roster=Array.isArray(data.plantonistas)?data.plantonistas:[];
+  const ref=state.plantaoMonth||new Date();
+  const year=ref.getFullYear(), month=ref.getMonth();
+  title.textContent=new Date(year,month,1,12).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const key=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  const byDate={}; all.forEach(x=>{(byDate[x.DATA]||(byDate[x.DATA]=[])).push(x);});
+  const first=new Date(year,month,1,12), lastDay=new Date(year,month+1,0,12).getDate();
+  const offset=first.getDay();
+  const cells=[];
+  ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'].forEach(d=>cells.push(`<div class="plantao-weekday">${d}</div>`));
+  for(let i=0;i<offset;i++) cells.push('<div class="plantao-day-empty"></div>');
+  for(let day=1;day<=lastDay;day++) {
+    const date=key(year,month,day), assignments=byDate[date]||[];
+    const names=assignments.map(x=>String(x.NOME||'').split(' ')[0]).join(', ');
+    const classes=['plantao-day'];
+    if(assignments.length) classes.push('has-shift');
+    if(date===today) classes.push('is-today');
+    if(date===state.plantaoSelectedDate) classes.push('selected');
+    if(assignments.some(x=>mine.some(m=>m.ID===x.ID))) classes.push('mine');
+    cells.push(`<button type="button" class="${classes.join(' ')}" data-plantao-date="${date}"><strong>${day}</strong>${names?`<small>${esc(names)}</small>`:''}</button>`);
+  }
+  calendar.innerHTML=cells.join('');
+  if(!state.plantaoSelectedDate || !state.plantaoSelectedDate.startsWith(`${year}-${String(month+1).padStart(2,'0')}`)) {
+    const todayInMonth=today.startsWith(`${year}-${String(month+1).padStart(2,'0')}`);
+    const firstShift=all.find(x=>x.DATA.startsWith(`${year}-${String(month+1).padStart(2,'0')}`));
+    state.plantaoSelectedDate=todayInMonth?today:(firstShift?firstShift.DATA:key(year,month,1));
+    $(`[data-plantao-date="${state.plantaoSelectedDate}"]`,calendar)?.classList.add('selected');
+  }
+  const selected=byDate[state.plantaoSelectedDate]||[];
+  const mineCodes=new Set(mine.map(x=>x.CODIGO_COLABORADOR));
+  if(selected.length) {
+    detail.innerHTML=`<div class="plantao-selected-head"><span class="eyebrow">PLANTÃO DO DIA</span><strong>${formatDate(state.plantaoSelectedDate,{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}</strong></div>`+
+      selected.map(x=>`<article class="plantao-assignment-card ${mineCodes.has(x.CODIGO_COLABORADOR)?'mine':''}"><div class="plantao-assignment-avatar">${esc(currentUserInitials(x.NOME))}</div><div class="plantao-assignment-copy"><strong>${esc(x.NOME)}</strong><small>${mineCodes.has(x.CODIGO_COLABORADOR)?'Sua escala':'Plantonista responsável'}</small>${x.OBSERVACOES?`<p>${esc(x.OBSERVACOES)}</p>`:''}</div><span class="plantao-assignment-status">${x.DATA===today?'HOJE':(x.DATA<today?'REALIZADO':'ESCALADO')}</span></article>`).join('');
+  } else {
+    detail.innerHTML=`<div class="plantao-day-empty-detail"><strong>${formatDate(state.plantaoSelectedDate,{day:'2-digit',month:'long'})}</strong><span>Não há plantão cadastrado para esta data.</span></div>`;
+  }
+  const upcoming=$('#plantaoUpcomingList');
+  if(upcoming) {
+    const next=all.filter(x=>x.DATA>=today).slice(0,10);
+    upcoming.innerHTML=next.length?next.map(x=>`<article class="plantao-upcoming-row ${mineCodes.has(x.CODIGO_COLABORADOR)?'mine':''}"><div class="plantao-upcoming-date"><strong>${formatDate(x.DATA,{day:'2-digit'})}</strong><small>${formatDate(x.DATA,{month:'short'})}</small></div><div><strong>${esc(x.NOME)}</strong><small>${x.CODIGO_COLABORADOR===((state.user||{}).codigo)?'Seu plantão':'Plantão 360'}</small></div><span>${x.DATA===today?'HOJE':'ESCALA'}</span></article>`).join(''):'<div class="empty-state">Nenhum plantão futuro cadastrado.</div>';
+  }
+  const rosterHost=$('#plantaoRosterInfo');
+  if(rosterHost) rosterHost.innerHTML=roster.length?roster.map(p=>`<span class="plantao-roster-chip">${esc(p.NOME)}</span>`).join(''):'<span class="muted">Cadastro de plantonistas ainda não carregado.</span>';
+  const mineSummary=$('#plantaoMineSummary');
+  if(mineSummary) {
+    const nextMine=mine.filter(x=>x.DATA>=today).sort((a,b)=>a.DATA.localeCompare(b.DATA))[0];
+    mineSummary.innerHTML=nextMine?`<div class="plantao-next-card"><span class="eyebrow">SUA PRÓXIMA ESCALA</span><strong>${formatDate(nextMine.DATA,{weekday:'long',day:'2-digit',month:'long'})}</strong><b>${esc(nextMine.NOME)}</b></div>`:
+      (data&&data.souPlantonista?'<div class="plantao-next-card"><strong>Você está no cadastro do Plantão 360.</strong><small>Não há um próximo dia escalado no momento.</small></div>':'<div class="plantao-next-card"><strong>Consulte a escala geral do Plantão 360.</strong><small>Seu nome não está na lista atual de plantonistas.</small></div>');
+  }
 }
 
 function campaignImageSources(campaign) {
@@ -713,6 +761,7 @@ function renderAdmin() {
   renderAdminFleet(a.equipes||[],a.veiculos||[]);
   renderAdminReads(a.leiturasDetalhadas||[],a.campanhas||[],a.comunicados||[]);
   renderAdminBankHours(a.bancoHoras||[],a.bancoHorasResumo||{});
+  renderAdminPlantoes(a.plantonistas||[],a.escalaPlantoes||[]);
   const bankPeople=$('#bankPersonSelect');
   if(bankPeople) bankPeople.innerHTML='<option value="">Selecione</option>'+(a.usuarios||[]).filter(x=>x.ativo).map(x=>`<option value="${esc(x.codigo)}">${esc(x.nome)}</option>`).join('');
 }
@@ -840,6 +889,14 @@ function parseBankHoursBulk(text) {
   return out;
 }
 
+function renderAdminPlantoes(plantonistas,escala) {
+  const select=$('#plantaoPersonSelect'), rosterHost=$('#adminPlantaoRoster'), list=$('#adminPlantaoScheduleList');
+  if(select) select.innerHTML='<option value="">Selecione o plantonista</option>'+plantonistas.map(p=>`<option value="${esc(p.CODIGO_COLABORADOR)}">${esc(p.NOME)} · ${esc(p.CODIGO_COLABORADOR)}</option>`).join('');
+  if(rosterHost) rosterHost.innerHTML=plantonistas.length?plantonistas.map(p=>`<div class="admin-record"><div><strong>🛎️ ${esc(p.NOME)}</strong><small>${esc(p.CODIGO_COLABORADOR)} · ${esc(p.EQUIPE||'PLANTÃO 360')}</small></div><span class="plantao-admin-active">ATIVO</span></div>`).join(''):'<div class="empty-state">Nenhum plantonista ativo cadastrado. Execute a configuração inicial da escala.</div>';
+  const filtered=(escala||[]).slice().sort((a,b)=>a.DATA.localeCompare(b.DATA));
+  if(list) list.innerHTML=filtered.length?filtered.map(x=>`<div class="admin-record"><div><strong>${formatDate(x.DATA,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})} · ${esc(x.NOME)}</strong><small>${esc(x.CODIGO_COLABORADOR)}${x.OBSERVACOES?' · '+esc(x.OBSERVACOES):''}</small></div><div class="record-actions"><button class="danger" data-delete-plantao="${esc(x.ID)}">Excluir dia</button></div></div>`).join(''):'<div class="empty-state">Nenhum dia de escala cadastrado.</div>';
+}
+
 function renderAdminReads(reads,campaigns,communications) {
   const host=$('#adminReadList');
   const titles=new Map();
@@ -935,6 +992,7 @@ $('#page-birthdays').addEventListener('click',event=>{
   if(dayButton){const day=Number(dayButton.dataset.birthdayDay);state.birthdaySelectedDay=state.birthdaySelectedDay===day?null:day;renderBirthdayCalendar((state.initial&&state.initial.aniversariantes)||[]);}
 });
 $('#clearBirthdayFilter').addEventListener('click',()=>{state.birthdaySelectedDay=null;renderBirthdayCalendar((state.initial&&state.initial.aniversariantes)||[]);});
+$('#page-plantonista').addEventListener('click',event=>{const monthBtn=event.target.closest('[data-plantao-month]');if(monthBtn){shiftPlantaoMonth(Number(monthBtn.dataset.plantaoMonth));return;}const dayBtn=event.target.closest('[data-plantao-date]');if(dayBtn){state.plantaoSelectedDate=dayBtn.dataset.plantaoDate;renderPlantonistaArea((state.initial&&state.initial.areaPlantonista)||{});}});
 
 document.addEventListener('click',event=>{
   const auvo=event.target.closest('[data-auvo]');
@@ -968,6 +1026,30 @@ $('#teamForm').addEventListener('submit',event=>{
 $('#vehicleForm').addEventListener('submit',event=>{
   event.preventDefault();const form=event.currentTarget;submitAdminForm('salvarVeiculo',formData(form),()=>resetForm(form));
 });
+$('#plantaoScheduleForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget, data=formData(form), button=form.querySelector('button[type="submit"]');
+  button.disabled=true; button.textContent='Salvando escala...';
+  try {
+    const result=await apiPost({acao:'salvarEscalaPlantoesLote',token:state.token,inicio:data.inicio,fim:data.fim,codigoColaborador:data.codigoColaborador,somenteDiasUteis:$('#plantaoWeekdaysOnly').checked,observacoes:data.observacoes});
+    if(!result||!result.sucesso) throw new Error(result&&result.erro||'Não foi possível salvar a escala.');
+    showToast(result.mensagem||'Escala atualizada.');
+    form.reset(); $('#plantaoWeekdaysOnly').checked=true;
+    $('#plantaoRangeStart').value=todayISO(); $('#plantaoRangeEnd').value=todayISO();
+    await loadAdminData(); await refreshAll();
+  } catch(err) { showToast(err.message,5500); }
+  finally { button.disabled=false; button.textContent='Salvar período de plantão'; }
+});
+$('#adminPlantaoScheduleList').addEventListener('click',async event=>{
+  const del=event.target.closest('[data-delete-plantao]');
+  if(!del||!confirm('Excluir este dia da escala de plantão?')) return;
+  try { const r=await apiPost({acao:'excluirEscalaPlantao',token:state.token,id:del.dataset.deletePlantao}); if(!r||!r.sucesso)throw new Error(r&&r.erro||'Falha ao excluir.'); showToast(r.mensagem||'Dia removido.'); await loadAdminData(); await refreshAll(); }
+  catch(err){showToast(err.message);}
+});
+$('#plantaoRangeStart').value=todayISO();
+$('#plantaoRangeEnd').value=todayISO();
+$('#plantaoWeekdaysOnly').checked=true;
+
 $('#bankHourForm').addEventListener('submit',async event=>{
   event.preventDefault();
   const form=event.currentTarget, item=formData(form);
